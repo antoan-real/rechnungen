@@ -149,7 +149,7 @@ footer.note { color: var(--muted); font-size: 13px; margin-top: 30px }
 <header class="top"><div class="top-in">
   <a class="logo" href="#/"><svg viewBox="0 0 45 45" aria-hidden="true"><rect width="45" height="45" rx="10" fill="#5E8F32"/><g transform="translate(4.5 4) scale(.8)" id="logo-knight"></g></svg><span class="logo-t">Schach</span></a>
   <nav class="nav" id="nav">
-    <a href="#/">Start</a><a href="#/eroeffnungen">Eröffnungen</a><a href="#/spielen">Spielen</a><a href="#/taktik">Taktik</a><a href="#/sicherheit">Sicherheit</a><a href="#/endspiel">Endspiele</a><a href="#/eigene">Eigene Kurse</a><a href="#/fortschritt">Fortschritt</a>
+    <a href="#/">Start</a><a href="#/eroeffnungen">Eröffnungen</a><a href="#/spielen">Spielen</a><a href="#/taktik">Taktik</a><a href="#/sicherheit">Sicherheit</a><a href="#/endspiel">Endspiele</a><a href="#/errate">Errate den Zug</a><a href="#/eigene">Eigene Kurse</a><a href="#/fortschritt">Fortschritt</a>
   </nav>
   <button type="button" class="btn icon" id="theme-btn" style="margin-left:auto;flex:none;background:none" aria-label="Hell/Dunkel umschalten"></button>
 </div></header>
@@ -638,7 +638,13 @@ const MUSTERPARTIEN = {
   reti: { title: "Réti – Tartakower", place: "Wien", year: 1910,
     pgn: `1.e4 c6 2.d4 d5 3.Sc3 dxe4 4.Sxe4 Sf6 5.Dd3 e5? {Zu früh geöffnet – der schwarze König steht noch in der Mitte.} 6.dxe5 Da5+ 7.Ld2 Dxe5 8.O-O-O! {Weiß opfert den Springer e4 – die d-Linie ist entscheidend.} Sxe4? 9.Dd8+!! {Ein Damenopfer, um den König auf die d-Linie zu ziehen.} Kxd8 10.Lg5+ {Doppelschach von Läufer und Turm.} Kc7 11.Ld8# {Matt. Die Lehre für Caro-Kann-Spieler: erst entwickeln und rochieren, dann öffnen.}` },
   rubinstein: { title: "Rotlewi – Rubinstein", place: "Łódź", year: 1907,
-    pgn: `1.d4 d5 2.Sf3 e6 3.e3 c5 4.c4 Sc6 5.Sc3 Sf6 {Ein solider Aufbau mit d5/e6 und dem Hebel ...c5.} 6.dxc5 Lxc5 7.a3 a6 8.b4 Ld6 9.Lb2 O-O 10.Dd2 {Die Dame zieht hier und später noch einmal nach e2 – Weiß verliert Zeit.} De7 11.Ld3 dxc4 12.Lxc4 b5 13.Ld3 Td8 14.De2 Lb7 15.O-O Se5 16.Sxe5 Lxe5 17.f4 Lc7 18.e4 Tac8 19.e5 Lb6+ 20.Kh1 Sg4! {Der Startschuss: alle schwarzen Figuren zielen auf den König.} 21.Le4 Dh4 22.g3 Txc3!! {Ein Turmopfer öffnet die Diagonale des Läufers b7.} 23.gxh4 Td2!! 24.Dxd2 Lxe4+ 25.Dg2 Th3 {Gegen ...Txh2# gibt es keine Verteidigung mehr – Weiß gab auf.} 0-1` }
+    pgn: `1.d4 d5 2.Sf3 e6 3.e3 c5 4.c4 Sc6 5.Sc3 Sf6 {Ein solider Aufbau mit d5/e6 und dem Hebel ...c5.} 6.dxc5 Lxc5 7.a3 a6 8.b4 Ld6 9.Lb2 O-O 10.Dd2 {Die Dame zieht hier und später noch einmal nach e2 – Weiß verliert Zeit.} De7 11.Ld3 dxc4 12.Lxc4 b5 13.Ld3 Td8 14.De2 Lb7 15.O-O Se5 16.Sxe5 Lxe5 17.f4 Lc7 18.e4 Tac8 19.e5 Lb6+ 20.Kh1 Sg4! {Der Startschuss: alle schwarzen Figuren zielen auf den König.} 21.Le4 Dh4 22.g3 Txc3!! {Ein Turmopfer öffnet die Diagonale des Läufers b7.} 23.gxh4 Td2!! 24.Dxd2 Lxe4+ 25.Dg2 Th3 {Gegen ...Txh2# gibt es keine Verteidigung mehr – Weiß gab auf.} 0-1` },
+  immortal: { title: "Anderssen – Kieseritzky („Unsterbliche Partie“)", place: "London", year: 1851, side: "w",
+    pgn: `1.e4 e5 2.f4 {Königsgambit: Weiß opfert einen Bauern, um das Zentrum zu beherrschen und die f-Linie zu öffnen.} exf4 3.Lc4 Dh4+ 4.Kf1 {Der König verliert das Rochaderecht, aber die schwarze Dame steht exponiert.} b5 {Ein Gegenopfer, um den Läufer abzulenken – typisch für die Zeit.} 5.Lxb5 Sf6 6.Sf3 {Entwickelt mit Tempo gegen die Dame.} Dh6 7.d3 Sh5 8.Sh4 Dg5 9.Sf5 c6 10.g4 {Vertreibt den Springer h5 – Weiß gewinnt Raum am Königsflügel.} Sf6 11.Tg1 {Anderssen opfert den Läufer b5, um weiter anzugreifen.} cxb5 12.h4 Dg6 13.h5 Dg5 14.Df3 {Droht Lxf4 mit Damenfang.} Sg8 15.Lxf4 Df6 16.Sc3 Lc5 17.Sd5 {Der Springer greift die Dame an. Weiß kümmert sich nicht um den Turm g1.} Dxb2 18.Ld6!! {Ein Turm hängt, der zweite gleich auch – aber der Läufer sperrt den Rückweg der schwarzen Figuren. [Pfeil: d6f8]} Lxg1 19.e5! {Schneidet die schwarze Dame von der Verteidigung ab.} Dxa1+ 20.Ke2 Sa6 21.Sxg7+ Kd8 22.Df6+!! {Das letzte Opfer: die Dame.} Sxf6 23.Le7# {Matt mit den drei verbliebenen Leichtfiguren.} 1-0` },
+  lasker: { title: "Ed. Lasker – Thomas", place: "London", year: 1912, side: "w",
+    pgn: `1.d4 e6 2.Sf3 f5 3.Sc3 Sf6 4.Lg5 Le7 5.Lxf6 Lxf6 6.e4 {Ein Zentrumsvorstoß, der die Linien öffnet.} fxe4 7.Sxe4 b6 8.Se5 O-O 9.Ld3 Lb7 {Der König hat nur noch den Bauern h7 als Schutz. [Feld: h7]} 10.Dh5 De7? {Übersieht das Opfer. Nötig war 10...Lxe5.} 11.Dxh7+!! {Ein Damenopfer, das den König auf eine lange Wanderung schickt.} Kxh7 12.Sxf6+ {Doppelschach: der König muss ziehen.} Kh6 13.Seg4+ Kg5 14.h4+ Kf4 15.g3+ Kf3 16.Le2+ Kg2 17.Th2+ Kg1 18.Kd2# {Der schwarze König ist quer über das ganze Brett bis auf die erste Reihe gejagt worden.} 1-0` },
+  legal: { title: "Légal – Saint Brie", place: "Paris", year: 1750, side: "w",
+    pgn: `1.e4 e5 2.Sf3 d6 3.Lc4 Lg4 {Fesselt den Springer f3 – scheinbar.} 4.Sc3 g6? {Ein Tempoverlust. Der Springer f3 ist gar nicht richtig gefesselt.} 5.Sxe5! {Opfert die Dame! [Pfeil: f3e5]} Lxd1? {Gierig. Nach 5...dxe5 6.Dxg4 hätte Schwarz nur einen Bauern verloren.} 6.Lxf7+ Ke7 7.Sd5# {Drei Leichtfiguren setzen matt – das berühmte „Légal-Matt“.} 1-0` }
 };
 
 const COURSES = [
@@ -2441,6 +2447,104 @@ Views["endspiel-ueben"] = (root, args) => {
   return () => { alive = false; clearTimeout(timer); };
 };
 
+/* ---------- Errate den Zug (Meisterpartien vor 1950, gemeinfrei) ---------- */
+const guessSide = (key, g) => g.side || (key === "rubinstein" ? "b" : "w");
+const guessState = key => (Store.data.guess || (Store.data.guess = {}))[key] || { best: null, plays: 0 };
+Views.errate = root => {
+  const list = [...Content.games.values()];
+  root.innerHTML = `<h1>Errate den Zug</h1><p class="muted">Du spielst die Seite des Siegers einer berühmten Meisterpartie. Vor jedem Zug rätst du, was der Meister gespielt hat. <b>3 Punkte</b> für den Meisterzug, <b>1 Punkt</b>, wenn die Engine deinen Zug als fast gleich gut bewertet. Danach siehst du den echten Zug mit Erklärung.</p>
+    <div class="grid">${list.map(e => {
+      const g = e.game, s = guessState(e.id), side = guessSide(e.id, g), n = e.parsed.moves.filter((m, i) => (i % 2 === 0) === (side === "w")).length;
+      return `<${e.error ? "div" : "a"} class="panel card" ${e.error ? "" : `href="#/errate-spiel/${e.id}"`}><div class="t"><h3>${esc(g.title)}</h3><span class="badge ${side}">${SIDE[side]}</span></div>
+        <div class="muted small">${esc(g.place)} ${g.year} · ${n} Züge zu raten</div>
+        ${e.error ? `<div class="err">Fehlerhaft: ${esc(e.error)}</div>` : `<div class="small">${s.best != null ? `Bestes Ergebnis: <b>${s.best} / ${n * 3}</b> Punkte` : '<span class="muted">Noch nicht gespielt</span>'}</div>`}</${e.error ? "div" : "a"}>`;
+    }).join("")}</div>`;
+};
+Views["errate-spiel"] = (root, args) => {
+  const e = Content.games.get(args[0]);
+  if (!e || e.error) { root.innerHTML = `<div class="err">Partie nicht verfügbar.</div>`; return; }
+  root.classList.add("train");
+  const g = e.game, side = guessSide(e.id, g), moves = e.parsed.moves;
+  const positions = [Chess.fromFEN(e.parsed.fen)], lasts = [null];
+  for (const m of moves) { const p = positions[positions.length - 1], mv = Chess.legalMoves(p).find(x => Chess.uci(x) === m.uci); positions.push(Chess.make(p, mv)); lasts.push([mv.from, mv.to]); }
+  const total = moves.filter((m, i) => positions[i].turn === side).length * 3;
+  let ply = 0, points = 0, guessed = 0, exact = 0, busy = false, alive = true, timer = 0;
+  root.innerHTML = `<div class="trainer"><div id="t-board"></div><div class="side">
+    <div class="panel stack"><div><a href="#/errate" class="small">‹ Errate den Zug</a></div>
+      <div><h2 style="margin:0">${esc(g.title)}</h2><div class="muted small">${esc(g.place)} ${g.year} · Du spielst ${SIDE[side]}</div></div>
+      <div class="row" style="justify-content:space-between"><span>Punkte</span><b id="gz-pts">0 / 0</b></div><div class="bar"><i id="gz-bar" style="width:0"></i></div></div>
+    <div class="panel comment"><div class="status" id="t-status"></div><div id="t-comment"></div></div>
+    <div class="ctrl" id="t-ctrl"><button class="btn" data-go="skip">Zug zeigen</button><button class="btn icon" data-go="flip" aria-label="Brett drehen">${icon("flip")}</button></div>
+    <div id="t-end"></div>
+    <div class="panel"><div class="moves" id="t-moves"></div></div></div></div>`;
+  const board = new Board($("#t-board", root), { orientation: side, onMove: guess });
+  const status = (t, c) => { const s = $("#t-status", root); s.textContent = t || ""; s.className = "status " + (c || ""); };
+  const comment = (i) => { const c = parseComment(i < 0 ? e.parsed.intro : moves[i].comment); board.setArrows(c.arrows.map(a => [a[0], a[1], "idea"])); board.setMarks(c.marks); return c.text; };
+  function draw() {
+    board.setPosition(positions[ply], lasts[ply]);
+    board.setMovable(!busy && ply < moves.length && positions[ply].turn === side ? side : null);
+    let h = "";
+    moves.forEach((m, i) => { if (i >= ply) return; if (positions[i].turn === "w") h += `<span class="no">${positions[i].full}.</span>`; h += `<button type="button" disabled class="${i === ply - 1 ? "cur" : ""}">${esc(m.san)}</button>`; });
+    $("#t-moves", root).innerHTML = h || '<span class="muted">Die Partie beginnt.</span>';
+    $("#gz-pts", root).textContent = `${points} / ${guessed * 3}`;
+    $("#gz-bar", root).style.width = (guessed ? points / (guessed * 3) * 100 : 0) + "%";
+  }
+  function advance() {
+    // Züge des Gegners automatisch ausführen
+    if (!alive) return;
+    if (ply >= moves.length) return finish();
+    if (positions[ply].turn !== side) {
+      busy = true; draw();
+      timer = setTimeout(() => { ply++; busy = false; const t = comment(ply - 1); $("#t-comment", root).innerHTML = `<b>${esc(moves[ply - 1].san)}</b> ${esc(t)}<br><span class="muted small">Dein Tipp für den nächsten Zug?</span>`; draw(); if (ply >= moves.length) finish(); else if (positions[ply].turn !== side) advance(); }, 650);
+    } else draw();
+  }
+  async function guess(m) {
+    if (busy || ply >= moves.length) return false;
+    const master = moves[ply], u = Chess.uci(m), p = positions[ply];
+    busy = true; draw();
+    let got = 0, msg;
+    if (u === master.uci) { got = 3; exact++; msg = "Genau der Meisterzug!"; }
+    else {
+      status("Engine prüft deinen Zug …", "");
+      let sc = [];
+      try { sc = await AI.call("scores", { fen: Chess.toFEN(p), depth: 3, ms: 1500 }); } catch (err) { sc = []; }
+      if (!alive) return false;
+      const ms = sc.find(x => x.uci === master.uci), gs = sc.find(x => x.uci === u);
+      if (ms && gs && gs.score >= ms.score - 50) { got = 1; msg = `${Chess.san(p, m)} ist laut Engine fast gleich gut.`; }
+      else msg = `${Chess.san(p, m)} war nicht der Meisterzug.`;
+    }
+    points += got; guessed++;
+    ply++;
+    const t = comment(ply - 1);
+    status(got === 3 ? "+3 Punkte" : got === 1 ? "+1 Punkt" : "0 Punkte", got ? "good" : "bad");
+    $("#t-comment", root).innerHTML = `${esc(msg)} Gespielt wurde <b>${esc(master.san)}</b>. ${esc(t)}`;
+    busy = false; draw();
+    advance();
+    return u === master.uci;
+  }
+  function finish() {
+    busy = true; board.setMovable(null);
+    const st = Store.data.guess || (Store.data.guess = {}), s = st[e.id] || (st[e.id] = { best: null, plays: 0 });
+    s.plays++; const rec = s.best == null || points > s.best; if (rec) s.best = points;
+    logActivity("errate"); Store.save();
+    $("#t-ctrl", root).innerHTML = `<button class="btn icon" data-go="flip" aria-label="Brett drehen">${icon("flip")}</button>`;
+    $("#t-end", root).innerHTML = `<div class="panel stack"><div class="ok"><b>${points} von ${total} Punkten</b> · ${exact} Meisterzüge getroffen${rec ? " · neuer Bestwert!" : ""}</div>
+      <div class="row"><a class="btn primary" href="#/errate">Andere Partie</a><button class="btn" data-go="again">Noch einmal</button><a class="btn" href="#/partie/${e.id}/${side}">Partie nachspielen</a></div></div>`;
+  }
+  root.onclick = ev => {
+    const b = ev.target.closest("[data-go]"); if (!b) return;
+    if (b.dataset.go === "flip") board.flip();
+    if (b.dataset.go === "again") route();
+    if (b.dataset.go === "skip" && !busy && ply < moves.length && positions[ply].turn === side) {
+      guessed++; ply++; const t = comment(ply - 1);
+      status("0 Punkte", "bad"); $("#t-comment", root).innerHTML = `Gespielt wurde <b>${esc(moves[ply - 1].san)}</b>. ${esc(t)}`; draw(); advance();
+    }
+  };
+  $("#t-comment", root).innerHTML = esc(comment(-1)) || '<span class="muted">Ziehe auf dem Brett den Zug, den du für den Meisterzug hältst.</span>';
+  draw(); advance();
+  return () => { alive = false; clearTimeout(timer); };
+};
+
 /* ---------- Router ---------- */
 let cleanup = null;
 function route() {
@@ -2448,7 +2552,7 @@ function route() {
   const parts = (location.hash.replace(/^#\/?/, "") || "").split("/").filter(Boolean);
   const name = parts[0] || "start", view = Views[name] || Views.start;
   const root = $("#app"); root.className = "wrap"; root.onclick = null; root.innerHTML = "";
-  $$("#nav a").forEach(a => a.setAttribute("aria-current", String((a.getAttribute("href").replace("#/", "") || "start") === (["kurs", "ueben", "partie"].includes(name) ? "eroeffnungen" : name === "aufgabe" ? "taktik" : name === "sicherheit-spiel" ? "sicherheit" : ["spiel", "spiel-ansicht"].includes(name) ? "spielen" : name === "endspiel-ueben" ? "endspiel" : name) ? "page" : "false")));
+  $$("#nav a").forEach(a => a.setAttribute("aria-current", String((a.getAttribute("href").replace("#/", "") || "start") === (["kurs", "ueben", "partie"].includes(name) ? "eroeffnungen" : name === "aufgabe" ? "taktik" : name === "sicherheit-spiel" ? "sicherheit" : ["spiel", "spiel-ansicht"].includes(name) ? "spielen" : name === "endspiel-ueben" ? "endspiel" : name === "errate-spiel" ? "errate" : name) ? "page" : "false")));
   cleanup = view(root, parts.slice(1)) || null;
   window.scrollTo(0, 0);
 }
