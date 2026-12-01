@@ -66,7 +66,7 @@ const TEMPLATE = `<div class="wrap rb">
           </div>
 
           <div class="grid" style="margin-top:18px">
-            <label class="c4"><span class="lbl" data-i18n="tax">Umsatzsteuer</span>
+            <label class="c6"><span class="lbl" data-i18n="tax">Umsatzsteuer</span>
               <select id="f-taxmode">
                 <option value="reverse" data-i18n="taxReverse">§13b – Steuerschuldnerschaft des Leistungsempfängers</option>
                 <option value="vat" data-i18n="taxVat">mit Mehrwertsteuer</option>

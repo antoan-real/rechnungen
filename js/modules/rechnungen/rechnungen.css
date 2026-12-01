@@ -68,17 +68,6 @@
 .umenu button { border: 0; background: transparent; text-align: left; padding: 9px 12px; min-height: 40px; border-radius: 10px; cursor: pointer }
 .umenu button:hover, .umenu button:focus-visible { background: var(--surface-3); outline: none }
 .umenu button[aria-selected="true"] { font-weight: 600 }
-@container (max-width: 760px) {
-.rb .irow.head { display: none }
-.rb .irow { grid-template-columns: 30px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px; grid-template-areas: "pos text text text" ". qty unit price" ". tot tot ops" }
-.rb .irow .pos { grid-area: pos }
-.rb .irow .f-text { grid-area: text }
-.rb .irow .f-qty { grid-area: qty }
-.rb .irow .f-unit { grid-area: unit }
-.rb .irow .f-price { grid-area: price }
-.rb .irow .tot { grid-area: tot; text-align: left }
-.rb .irow .ops { grid-area: ops }
- }
 .rb .deds .drow { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 120px 40px; gap: 6px; margin-bottom: 6px }
 @container (max-width: 560px) {
 .rb .deds .drow { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }  }
@@ -167,11 +156,6 @@
 .rb .irow .f-price, .rb .irow .f-qty input { font-variant-numeric: tabular-nums }
 .rb .irow textarea { resize: vertical }
 .rb .row-acts { justify-content: flex-end; flex-wrap: nowrap }
-@container (max-width: 760px) {
-  .rb .irow { grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr); align-items: center }
-  .rb .irow .pos { padding-top: 0; align-self: start; padding-top: 10px }
-  .rb .irow .tot { padding: 0 }
-}
 /* Handy: Reiter als 2×2-Raster, Listen als Karten statt breiter Tabellen */
 @container (max-width: 560px) {
   .rb header.top nav.tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; flex: 1 0 100% }
@@ -199,10 +183,24 @@
   .rb .search { max-width: none; flex: 1 1 100% }
   .rb table.list tr:last-child { border-bottom: 0 }
 }
-/* mittlere Breite (z. B. Laptop mit Seitenleiste): Text bekommt eine eigene breite Zeile */
-@container (min-width: 761px) and (max-width: 980px) {
+/* Positionen richten sich nach der Breite ihres eigenen Kastens (Vorschau daneben oder nicht) */
+.rb .items { container-type: inline-size; container-name: items }
+.rb .irow .pos { grid-area: pos } .rb .irow .f-text { grid-area: text } .rb .irow .f-qty { grid-area: qty }
+.rb .irow .f-unit { grid-area: unit } .rb .irow .f-price { grid-area: price } .rb .irow .tot { grid-area: tot } .rb .irow .ops { grid-area: ops }
+.rb .irow { grid-template-areas: "pos qty unit text price tot ops" }
+.rb .irow.head { grid-template-areas: none }
+/* mittel: Text in eigener Zeile, darunter Menge, Einheit, Preis, Summe */
+@container items (max-width: 900px) {
   .rb .irow.head { display: none }
-  .rb .irow { grid-template-columns: 28px 128px 92px 112px minmax(0, 1fr) 120px 108px; grid-template-areas: "pos text text text text tot ops" ". qty unit price . . ."; border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px }
-  .rb .irow .pos { grid-area: pos } .rb .irow .f-text { grid-area: text } .rb .irow .f-qty { grid-area: qty }
-  .rb .irow .f-unit { grid-area: unit } .rb .irow .f-price { grid-area: price } .rb .irow .tot { grid-area: tot } .rb .irow .ops { grid-area: ops }
+  .rb .irow { grid-template-columns: 24px 104px 84px 92px minmax(0, 1fr) 106px;
+    grid-template-areas: "pos text text text text text" ". qty unit price tot ops"; border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px; align-items: center }
+  .rb .irow .pos { align-self: start; padding-top: 10px }
+  .rb .irow .tot { padding: 0 2px 0 0 }
 }
+/* schmal (Handy): Text, dann Menge/Einheit/Preis, dann Summe und Knöpfe */
+@container items (max-width: 520px) {
+  .rb .irow { grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr);
+    grid-template-areas: "pos text text text" ". qty unit price" ". tot tot ops" }
+  .rb .irow .tot { text-align: left }
+}
+.rb .qcalc input { padding-left: 8px }
