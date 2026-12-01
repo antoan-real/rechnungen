@@ -158,3 +158,51 @@
 .qmenu .qact button { border: 0; background: var(--surface-2); border-radius: 10px; color: var(--accent); font-weight: 400 }
 .qmenu .qact button.ok { background: var(--primary); color: var(--primary-ink); font-weight: 600 }
 .qmenu input { border: 0 }
+
+/* Positionen: Spalten so breit, dass Kopf und Beträge nicht umbrechen */
+.rb .irow { grid-template-columns: 28px 128px 92px minmax(0, 1fr) 112px 120px 108px }
+.rb .irow.head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: end }
+.rb .irow.head .num { text-align: right }
+.rb .irow.head .tot-h { padding-right: 2px }
+.rb .irow .f-price, .rb .irow .f-qty input { font-variant-numeric: tabular-nums }
+.rb .irow textarea { resize: vertical }
+.rb .row-acts { justify-content: flex-end; flex-wrap: nowrap }
+@container (max-width: 760px) {
+  .rb .irow { grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, .9fr) minmax(0, 1fr); align-items: center }
+  .rb .irow .pos { padding-top: 0; align-self: start; padding-top: 10px }
+  .rb .irow .tot { padding: 0 }
+}
+/* Handy: Reiter als 2×2-Raster, Listen als Karten statt breiter Tabellen */
+@container (max-width: 560px) {
+  .rb header.top nav.tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; flex: 1 0 100% }
+  .rb table.list thead { display: none }
+  .rb table.list, .rb table.list tbody { display: block }
+  .rb table.list tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 2px; border-bottom: var(--hair) solid var(--line); align-items: center }
+  .rb table.list tr:hover td { background: none }
+  .rb table.list td { display: block; padding: 0; border: 0; min-width: 0 }
+  .rb table.list td[colspan] { grid-column: 1 / -1 }
+  .rb #inv-body td:nth-child(1) { grid-area: 1 / 1 }
+  .rb #inv-body td:nth-child(5) { grid-area: 1 / 2; font-weight: 600 }
+  .rb #inv-body td:nth-child(2) { grid-area: 2 / 1; color: var(--muted) }
+  .rb #inv-body td:nth-child(7) { grid-area: 2 / 2; justify-self: end }
+  .rb #inv-body td:nth-child(3) { grid-area: 3 / 1 / 4 / 3 }
+  .rb #inv-body td:nth-child(4) { grid-area: 4 / 1 / 5 / 3; color: var(--muted) }
+  .rb #inv-body td.due { grid-area: 5 / 1 / 6 / 3; text-align: left }
+  .rb #inv-body td.due::before { content: attr(data-l) ": "; color: var(--muted); font-family: var(--f-ui, inherit) }
+  .rb #inv-body td.due.none { display: none }
+  .rb #inv-body td.a { grid-area: 6 / 1 / 7 / 3; text-align: left; margin-top: 6px }
+  .rb .row-acts { justify-content: flex-start; flex-wrap: wrap }
+  .rb #cust-body td:nth-child(1) { grid-area: 1 / 1 }
+  .rb #cust-body td:nth-child(3) { grid-area: 1 / 2 }
+  .rb #cust-body td:nth-child(2) { grid-area: 2 / 1 / 3 / 3; color: var(--muted) }
+  .rb #cust-body td.a { grid-area: 3 / 1 / 4 / 3; text-align: left; margin-top: 6px }
+  .rb .search { max-width: none; flex: 1 1 100% }
+  .rb table.list tr:last-child { border-bottom: 0 }
+}
+/* mittlere Breite (z. B. Laptop mit Seitenleiste): Text bekommt eine eigene breite Zeile */
+@container (min-width: 761px) and (max-width: 980px) {
+  .rb .irow.head { display: none }
+  .rb .irow { grid-template-columns: 28px 128px 92px 112px minmax(0, 1fr) 120px 108px; grid-template-areas: "pos text text text text tot ops" ". qty unit price . . ."; border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px }
+  .rb .irow .pos { grid-area: pos } .rb .irow .f-text { grid-area: text } .rb .irow .f-qty { grid-area: qty }
+  .rb .irow .f-unit { grid-area: unit } .rb .irow .f-price { grid-area: price } .rb .irow .tot { grid-area: tot } .rb .irow .ops { grid-area: ops }
+}

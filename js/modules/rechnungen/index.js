@@ -58,7 +58,7 @@ const TEMPLATE = `<div class="wrap rb">
         <div class="panel">
           <h2 data-i18n="items">Positionen</h2>
           <div class="items" id="items">
-            <div class="irow head"><span>#</span><span data-i18n="qty">Menge</span><span data-i18n="unit">Einheit</span><span data-i18n="text">Text</span><span class="num" data-i18n="price">Einzelpreis €</span><span class="num" data-i18n="total">Gesamtpreis €</span><span></span></div>
+            <div class="irow head"><span>#</span><span data-i18n="qty">Menge</span><span data-i18n="unit">Einheit</span><span data-i18n="text">Text</span><span class="num" data-i18n="price">Einzelpreis €</span><span class="num tot-h" data-i18n="total">Gesamtpreis €</span><span></span></div>
           </div>
           <div class="actions" style="margin-top:10px">
             <button type="button" class="btn" id="add-item" data-i18n="addItem">+ Position hinzufügen</button>
@@ -66,12 +66,12 @@ const TEMPLATE = `<div class="wrap rb">
           </div>
 
           <div class="grid" style="margin-top:18px">
-            <label class="c2"><span class="lbl" data-i18n="tax">Umsatzsteuer</span>
+            <label class="c4"><span class="lbl" data-i18n="tax">Umsatzsteuer</span>
               <select id="f-taxmode">
                 <option value="reverse" data-i18n="taxReverse">§13b – Steuerschuldnerschaft des Leistungsempfängers</option>
                 <option value="vat" data-i18n="taxVat">mit Mehrwertsteuer</option>
               </select></label>
-            <label class="c1" id="rate-wrap"><span class="lbl" data-i18n="rate">MwSt.-Satz %</span><input type="text" inputmode="decimal" id="f-rate" class="num"></label>
+            <label class="c2" id="rate-wrap"><span class="lbl" data-i18n="rate">MwSt.-Satz %</span><input type="text" inputmode="decimal" id="f-rate" class="num"></label>
           </div>
           <div class="totals" id="totals"></div>
         </div>
@@ -666,9 +666,9 @@ export function mount(root, ctx) {
         <td>${esc(inv.customer?.name || "")}</td>
         <td>${esc(inv.bv || "")} ${tag ? `<span class="tag">${esc(tag)}</span>` : ""}</td>
         <td class="n r">${fmtMoney(c.gross)}</td>
-        <td class="n r">${c.hasDed ? fmtMoney(c.due) : "—"}</td>
+        <td class="n r due${c.hasDed ? "" : " none"}" data-l="${esc(t("thDue"))}">${c.hasDed ? fmtMoney(c.due) : "—"}</td>
         <td><button type="button" class="status ${inv.paid ? "paid" : ""}" data-act="paid" title="${esc(t("togglePaid"))}">${esc(inv.paid ? t("paid") : t("open2"))}</button></td>
-        <td class="a"><span class="actions" style="justify-content:flex-end;flex-wrap:nowrap">
+        <td class="a"><span class="actions row-acts">
           <button type="button" class="btn small" data-act="open">${esc(t("open"))}</button>
           <button type="button" class="btn small" data-act="copy">${esc(t("copy"))}</button>
           <button type="button" class="btn small" data-act="pdf">PDF</button>
