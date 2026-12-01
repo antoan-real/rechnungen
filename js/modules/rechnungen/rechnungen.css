@@ -149,7 +149,7 @@
 .qmenu input { border: 0 }
 
 /* Positionen: Spalten so breit, dass Kopf und Beträge nicht umbrechen */
-.rb .irow { grid-template-columns: 28px 128px 92px minmax(0, 1fr) 112px 120px 108px }
+.rb .irow { grid-template-columns: 28px calc(128px * var(--fs, 1)) calc(92px * var(--fs, 1)) minmax(0, 1fr) calc(112px * var(--fs, 1)) calc(120px * var(--fs, 1)) 108px }
 .rb .irow.head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: end }
 .rb .irow.head .num { text-align: right }
 .rb .irow.head .tot-h { padding-right: 2px }
@@ -190,17 +190,20 @@
 .rb .irow { grid-template-areas: "pos qty unit text price tot ops" }
 .rb .irow.head { grid-template-areas: none }
 /* mittel: Text in eigener Zeile, darunter Menge, Einheit, Preis, Summe */
-@container items (max-width: 900px) {
+@container items (max-width: 59em) {
   .rb .irow.head { display: none }
-  .rb .irow { grid-template-columns: 24px 104px 84px 92px minmax(0, 1fr) 106px;
-    grid-template-areas: "pos text text text text text" ". qty unit price tot ops"; border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px; align-items: center }
+  .rb .irow { grid-template-columns: 24px minmax(0, calc(104px * var(--fs, 1))) minmax(0, calc(84px * var(--fs, 1))) minmax(0, calc(92px * var(--fs, 1))) minmax(0, 1fr) calc(60px * var(--fs, 1)) 106px;
+    grid-template-areas: "pos text text text text text ops" ". qty unit price . tot tot"; border: var(--hair) solid var(--border); border-radius: 12px; padding: 8px; align-items: center }
   .rb .irow .pos { align-self: start; padding-top: 10px }
-  .rb .irow .tot { padding: 0 2px 0 0 }
+  .rb .irow .tot { padding: 0 6px 0 0; white-space: nowrap }
+  .rb .irow .ops { align-self: start; padding-top: 4px }
 }
 /* schmal (Handy): Text, dann Menge/Einheit/Preis, dann Summe und Knöpfe */
-@container items (max-width: 520px) {
+@container items (max-width: 31em) {
   .rb .irow { grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr);
     grid-template-areas: "pos text text text" ". qty unit price" ". tot tot ops" }
   .rb .irow .tot { text-align: left }
+  .rb .irow .ops { align-self: center; padding-top: 0 }
 }
 .rb .qcalc input { padding-left: 8px }
+.rb .irow textarea.f-text { min-height: 44px; overflow: hidden; line-height: 1.35; color: var(--ink); field-sizing: content }

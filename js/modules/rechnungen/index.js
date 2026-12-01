@@ -391,7 +391,7 @@ export function mount(root, ctx) {
     box.insertAdjacentHTML("beforeend", cur.items.map(itemRow).join(""));
     box.querySelectorAll("textarea.f-text").forEach(autoGrow);
   }
-  function autoGrow(ta) { ta.style.height = "auto"; ta.style.height = Math.max(36, ta.scrollHeight + 2) + "px"; }
+  function autoGrow(ta) { if (!ta.isConnected || !ta.offsetWidth) return; ta.style.height = "auto"; ta.style.height = Math.max(44, ta.scrollHeight + 2) + "px"; }
   function renderDeds() {
     $("#deds").innerHTML = cur.deductions.map((d, i) => `<div class="drow" data-i="${i}">
       <input type="text" data-f="label" id="d-label-${i}" value="${esc(d.label)}" placeholder="${esc(t("dedLabel"))}" aria-label="${esc(t("dedLabel"))}">
@@ -920,6 +920,10 @@ export function mount(root, ctx) {
   });
 
   const ro = new ResizeObserver(() => fitSheet()); ro.observe($("#paper-frame"));
+  // Positionstexte: Höhe neu anpassen, wenn sich die Breite ändert (Fenster, Zoom, Schriftgröße, Vorschau daneben)
+  let itemsW = 0;
+  const roItems = new ResizeObserver(es => { const w = Math.round(es[0].contentRect.width); if (w !== itemsW) { itemsW = w; root.querySelectorAll("#items textarea.f-text").forEach(autoGrow); } });
+  roItems.observe($("#items"));
   on(window, "beforeunload", saveDraft);
 
   /* ---------- Start ---------- */
@@ -950,7 +954,7 @@ export function mount(root, ctx) {
     closeUnitMenu();
     saveDraft();
     closeUnitMenu();
-    ro.disconnect();
+    ro.disconnect(); roItems.disconnect();
     disposers.forEach(fn => fn());
     subs.forEach(stop => stop());
   };
