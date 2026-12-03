@@ -43,7 +43,10 @@ export function navLayout(s = getSettings()) {
   const order = (s.nav?.order || []).filter(id => ids.includes(id));
   // Neue Bereiche einfügen: Hauptbereiche (main) gleich hinter „Heute“, alle anderen ans Ende
   for (const m of MODULES) if (!order.includes(m.id)) { if (m.main) order.splice(Math.min(1, order.length), 0, m.id); else order.push(m.id); }
-  const barSet = new Set((s.nav?.bar || DEFAULT_BAR).filter(id => ids.includes(id)));
+  const stored = s.nav?.bar || DEFAULT_BAR;
+  const barSet = new Set(stored.filter(id => ids.includes(id)));
+  // Wurde ein Bereich aus der Leiste entfernt (z. B. Schach), rückt der nächste Bereich nach
+  if (stored.some(id => !ids.includes(id))) for (const id of order) { if (barSet.size >= BAR_MAX) break; barSet.add(id); }
   // Tab-Leiste: höchstens BAR_MAX Bereiche (in der gewählten Reihenfolge), alle übrigen unter „Mehr“
   const bar = order.filter(id => barSet.has(id)).slice(0, BAR_MAX);
   return { order, bar, more: order.filter(id => !bar.includes(id)) };
