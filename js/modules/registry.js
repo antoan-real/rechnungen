@@ -9,6 +9,7 @@ export const MODULES = [
   { id: "rezepte", title: "Rezepte", icon: "utensils", color: "yellow", wide: true, load: () => import("./rezepte.js") },
   { id: "reflektor", title: "Lebensreflektor", icon: "sparkles", color: "purple", load: () => import("./reflektor/index.js") },
   { id: "news", title: "News", icon: "newspaper", color: "pink", load: () => import("./news.js") },
+  { id: "schach", title: "Schach", icon: "crown", color: "chess", wide: true, load: () => import("./schach/index.js") },
   { id: "video", title: "Video zu Text", icon: "video", color: "indigo", load: () => import("./video.js") },
   { id: "pdf", title: "PDF komprimieren", icon: "file-down", color: "brown", load: () => import("./pdf.js") },
   { id: "englisch", title: "Englisch", icon: "languages", color: "cyan", soon: "Phase 5", text: "Englisch lernen." },

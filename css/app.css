@@ -32,7 +32,7 @@
   --fs: 1;                       /* Schriftgröße (Einstellungen), Faktor */
   /* Farben der Bereichs-Symbole (iOS-Systemfarben) */
   --c-blue: #0A84FF; --c-orange: #FF9500; --c-green: #34C759; --c-red: #FF3B30; --c-pink: #FF2D55; --c-purple: #AF52DE;
---c-indigo: #5856D6; --c-teal: #30B0C7; --c-yellow: #FFCC00; --c-gray: #8E8E93; --c-brown: #A2845E; --c-mint: #00C7BE; --c-cyan: #32ADE6;
+--c-chess: #4F8A2B; --c-indigo: #5856D6; --c-teal: #30B0C7; --c-yellow: #FFCC00; --c-gray: #8E8E93; --c-brown: #A2845E; --c-mint: #00C7BE; --c-cyan: #32ADE6;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
