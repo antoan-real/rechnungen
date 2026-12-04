@@ -50,6 +50,12 @@ Jeder Bereich ist ein eigenes Modul unter `js/modules/`, Daten liegen pro Nutzer
 - Mehrere PDFs zusammenfügen (pdf-lib) und komprimieren (Ghostscript als WebAssembly, AGPL-3.0) – komplett im Browser,
   nichts wird hochgeladen oder gespeichert; Stufen Nicht / Leicht (150 dpi) / Stark (110 dpi) / Maximal (72 dpi)
 
+## Schach-Analyse ✅
+- Partien eines chess.com-Kontos laden (öffentliche Schnittstelle, kein Login) oder PGN einfügen
+- Stockfish 10 im Browser: Bewertung jedes Zugs (Bester Zug … Patzer), Genauigkeit, Bewertungskurve,
+  Pfeil für den besseren Zug, Erklärung zu Fehlern (Materialverlust, verpasstes Matt, verpasste Chance)
+- Nichts wird gespeichert außer dem zuletzt benutzten chess.com-Namen (im Browser)
+
 ## Phase 5
 - Englisch lernen
 - Trading

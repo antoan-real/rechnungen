@@ -159,7 +159,7 @@ onAuthStateChanged(auth, async u => {
   $("#shell").hidden = false;
   view.innerHTML = `<div class="empty">Lade …</div>`;
   stopSettings = await startSettings();
-  // Aufräumen: entfernter Bereich Schach – gespeicherte Daten im Browser löschen
+  // Aufräumen: Daten des früheren Schach-Trainers im Browser löschen (der neue Bereich nutzt sie nicht)
   try { localStorage.removeItem("schach-v1"); localStorage.removeItem("schach-lichess-token"); } catch (e) {}
   stopNav = onSettings(() => renderNav((decodeURIComponent(location.hash.slice(1)) || "dashboard")));
   renderThemeBtns();
