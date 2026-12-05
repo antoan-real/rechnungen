@@ -1,4 +1,4 @@
-// Erinnerungen, solange die App geöffnet ist (auch im Hintergrund-Tab): Gewohnheiten, Lebensreflektor, Schach-Puzzle.
+// Erinnerungen, solange die App geöffnet ist (auch im Hintergrund-Tab): Gewohnheiten, Lebensreflektor, Schach-Puzzle, Sprachen.
 // Bei geschlossener App verschickt scripts/send-reminders.js Push-Nachrichten (siehe push.js).
 // Beide Wege tragen versendete Erinnerungen in users/{uid}/reminderState/{Tag} ein,
 // damit keine Erinnerung doppelt kommt.
@@ -7,6 +7,7 @@ import { today } from "./dates.js";
 import { dueReminders } from "../modules/habits-core.js";
 import { dueReflect, periodKey, reflectionId, todaysCard } from "../modules/reflect-core.js";
 import { dueChess } from "../modules/schach-core.js";
+import { dueLang } from "../modules/sprachen-core.js";
 
 async function notify(title, body, tag, url, ctx) {
   if ("Notification" in window && Notification.permission === "granted") {
@@ -23,14 +24,15 @@ async function notify(title, body, tag, url, ctx) {
 }
 
 export function startReminders(ctx) {
-  let habits = null, reflectCfg = null, cards = null, chessCfg = null, chessState = null, day = today();
+  let habits = null, reflectCfg = null, cards = null, chessCfg = null, chessState = null, langDoc = null, day = today();
   const s = { log: null, sent: null, journal: null, hasWeek: null, hasWheel: null };
   const stops = [
     watchCollection("habits", list => { habits = list; check(); }),
     watchCollection("cards", list => { cards = list; check(); }),
     watchDoc("settings", "reflect", d => { reflectCfg = d || {}; check(); }),
     watchDoc("settings", "schach", d => { chessCfg = d || {}; check(); }),
-    watchDoc("settings", "schachState", d => { chessState = d || {}; check(); })
+    watchDoc("settings", "schachState", d => { chessState = d || {}; check(); }),
+    watchDoc("settings", "sprachen", d => { langDoc = d || {}; check(); })
   ];
   let dayStops = [];
   function watchDay() {
@@ -49,7 +51,7 @@ export function startReminders(ctx) {
   function check() {
     const d = today();
     if (d !== day) { day = d; watchDay(); return; }
-    if (habits === null || reflectCfg === null || cards === null || chessCfg === null || chessState === null || Object.values(s).some(v => v === null)) return;
+    if (habits === null || reflectCfg === null || cards === null || chessCfg === null || chessState === null || langDoc === null || Object.values(s).some(v => v === null)) return;
     const now = new Date();
     const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
     const messages = [];
@@ -61,6 +63,7 @@ export function startReminders(ctx) {
     });
     for (const r of dueReflect(reflectCfg, { ...s, card: todaysCard(cards, reflectCfg, d).card }, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#reflektor", tag: `${r.key}-${d}`, title: r.title, body: r.body });
     for (const r of dueChess(chessCfg, chessState, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#schach", tag: `${r.key}-${d}`, title: r.title, body: r.body });
+    for (const r of dueLang(langDoc, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#sprachen", tag: `${r.key}-${d}`, title: r.title, body: r.body });
     if (!messages.length) return;
     const mark = Object.fromEntries(messages.flatMap(m => m.keys).map(k => [k, true]));
     Object.assign(s.sent, mark);

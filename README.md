@@ -20,6 +20,7 @@ js/core/                 Datenzugriff, Einstellungen, Erinnerungen, Datums- und 
 js/modules/registry.js   Liste aller Bereiche und Startseiten-Kacheln
 vendor/ghostpdl-1.1.0/   Ghostscript als WebAssembly für „PDF komprimieren“ (AGPL-3.0, unverändert, siehe README dort)
 js/modules/*.js          ein Bereich pro Datei bzw. Ordner
+js/modules/sprachen/     Sprachen: Bulgarisch-Kurs (kurs-bg.js), Lektionen/Übungen (lektionen.js), Aussprache (stimme.js)
 js/modules/schach/       Schach: chess.com/Lichess-Partien, Stockfish 19 (vendor/stockfish), Auswertung, Üben, Statistik
 sw.js                    Service Worker (Offline-Start)
 firestore.rules          Sicherheitsregeln für Firestore
@@ -61,6 +62,7 @@ Alles liegt pro Nutzer unter `users/{uid}/…`:
 | `recipes/{id}` | eigene und geänderte Rezepte |
 | `transcripts/{id}` | gespeicherte Video-Transkripte mit Titel, Link und Notiz |
 | `settings/app.newsSources` | gewählte Nachrichtenquellen |
+| `settings/sprachen` | Sprachen: Einstellungen (Tagesziel, Hörfokus, Umschrift, Erinnerung) und Lernstand je Sprache (`bg`: XP, Tage, abgeschlossene Lektionen, Karteikasten je Wort/Satz) |
 
 ## Firebase einrichten (einmalig)
 
@@ -98,6 +100,14 @@ Monatsrückblick) unter „Fragen & Erinnerungen“; sie kommen nur, wenn der Ei
 
 Hinweis: GitHub pausiert geplante Workflows in öffentlichen Repos nach 60 Tagen ohne Commit. Dann unter Actions
 den Workflow wieder aktivieren.
+
+## Sprachen
+
+Bulgarisch lernen nach dem Prinzip kurzer Lektionen auf einem Lernpfad, mit Schwerpunkt Hören und Verstehen.
+Die Inhalte (Alphabet + 9 Einheiten A1 mit Wörtern, Sätzen und Hörgeschichten) stehen in `js/modules/sprachen/kurs-bg.js`.
+Die Aussprache kommt von der Sprachausgabe des Geräts (Web Speech API, kostenlos, offline). Fehlt eine bulgarische
+Stimme, zeigt der Bereich unter „Einstellungen → Stimme“, wie man sie nachlädt. Eine weitere Sprache = eine weitere
+Kursdatei im selben Format. Erinnerung „Tagesziel“ kommt wie die anderen Erinnerungen in der App und per Push.
 
 ## News
 
