@@ -103,11 +103,17 @@ den Workflow wieder aktivieren.
 
 ## Sprachen
 
-Bulgarisch lernen nach dem Prinzip kurzer Lektionen auf einem Lernpfad, mit Schwerpunkt Hören und Verstehen.
-Die Inhalte (Alphabet + 9 Einheiten A1 mit Wörtern, Sätzen und Hörgeschichten) stehen in `js/modules/sprachen/kurs-bg.js`.
-Die Aussprache kommt von der Sprachausgabe des Geräts (Web Speech API, kostenlos, offline). Fehlt eine bulgarische
-Stimme, zeigt der Bereich unter „Einstellungen → Stimme“, wie man sie nachlädt. Eine weitere Sprache = eine weitere
-Kursdatei im selben Format. Erinnerung „Tagesziel“ kommt wie die anderen Erinnerungen in der App und per Push.
+Bulgarisch lernen auf einem Lernpfad (Abschnitte → Einheiten → kurze Lektionen) mit Schwerpunkt Hören und Verstehen.
+Inhalte: `js/modules/sprachen/kurs-bg-1.js` (Erste Schritte, A1), `kurs-bg-2.js` (Alltag), `kurs-bg-3.js` (Gespräche, A2);
+je Einheit Wörter, Sätze, zwei Gespräche mit Verständnisfragen und Tipps. Lektionen und Übungen baut `lektionen.js`.
+Beim ersten Öffnen wählt man sein Niveau oder macht einen Einstufungstest; Einheiten und Abschnitte lassen sich
+mit oder ohne Kurztest überspringen.
+
+**Sprachaufnahmen:** Der Workflow `.github/workflows/sprachen-audio.yml` vertont alle Wörter, Sätze und Gesprächszeilen
+mit zwei neuronalen bulgarischen Stimmen (Frau/Mann, über edge-tts; Ersatz gTTS) und legt die MP3s in den Branch
+`audio-data`. Er läuft automatisch, wenn sich Kursdateien ändern, und erzeugt nur fehlende Aufnahmen. Die App lädt sie
+über jsDelivr (`ton.js`), langsam = 0,7-fache Geschwindigkeit; ohne Aufnahme fällt sie auf die Gerätestimme zurück.
+Dateinamen berechnet `audio-keys.js` (gleich in App und Workflow).
 
 ## News
 

@@ -1,10 +1,10 @@
 // Sprachen: gemeinsame Logik für die App und scripts/send-reminders.js (ohne Browser-Abhängigkeiten).
 // Daten: users/{uid}/settings/sprachen
-//   { cfg: { goal, translit, focus, slow, sounds, reminder: { enabled, time } },
+//   { cfg: { placed, goal, translit, focus, slow, sounds, reminder: { enabled, time } },
 //     bg: { xp, days: { "YYYY-MM-DD": xp }, done: { lessonKey: anzahl }, items: { itemId: { b, due, n, w } } } }
 // items: Lernstand je Wort/Satz/Buchstabe nach dem Karteikasten-Prinzip (b = Fach 0–6, due = nächste Wiederholung).
 
-export const DEFAULT_CFG = { goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" } };
+export const DEFAULT_CFG = { placed: false, goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" } };
 export const cfgOf = d => ({ ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) } });
 export const progOf = (d, lang) => ({ xp: 0, days: {}, done: {}, items: {}, ...(d?.[lang] || {}) });
 

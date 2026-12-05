@@ -69,6 +69,14 @@ Jeder Bereich ist ein eigenes Modul unter `js/modules/`, Daten liegen pro Nutzer
 - Karteikasten-Wiederholung (fällige Wörter/Sätze), Hörtraining nur mit Audio, Wörterliste mit Suche
 - XP, Tagesziel, Serie, Kachel auf „Heute“, Erinnerung (App und Push), wenn das Tagesziel offen ist
 
+## Sprachen 2 ✅
+- Echte Sprachaufnahmen (neuronale Frauen- und Männerstimme) statt Gerätestimme, automatisch per GitHub Actions erzeugt
+- Einstufung beim Start (5 Niveaus oder Einstufungstest), Einheiten und Abschnitte überspringen (mit/ohne Kurztest)
+- Kurs auf 3 Abschnitte, 29 Einheiten, über 220 Lektionen erweitert; je Einheit Tipps, zwei Gespräche
+- Gespräche Zeile für Zeile mit „Was sagt … als Nächstes?“, Übung „Ergänze das Gespräch“, „Alles zusammen“ je Einheit
+- Üben-Bereich: Wiederholen, Hörtraining, Gespräch anhören, Fehler üben, Einstufungstest
+- Neues, verspieltes Design: farbige Einheiten, 3D-Knöpfe, eigene Figuren als Sprecher, Serie/XP-Kopfzeile, Konfetti
+
 ## Phase 5
 - Englisch im Bereich Sprachen
 - Trading
