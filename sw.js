@@ -1,5 +1,5 @@
 // Service Worker: App offline startbar machen. Bei jeder Änderung an App-Dateien VERSION erhöhen.
-const VERSION = "v24";
+const VERSION = "v25";
 const SHELL = `daily-shell-${VERSION}`;
 const RUNTIME = "daily-runtime";
 const FILES = [
@@ -56,7 +56,7 @@ self.addEventListener("push", e => {
   try { p = e.data ? e.data.json() : {}; } catch (err) { p = { data: { body: e.data?.text() } }; }
   const d = p.data || {}, n = p.notification || {};
   e.waitUntil(self.registration.showNotification(d.title || n.title || "Daily Begleiter", {
-    body: d.body || n.body || "", tag: d.tag || undefined, icon: "icons/icon-192.png", badge: "icons/icon-192.png",
+    body: d.body || n.body || "", tag: d.tag || undefined, renotify: !!d.tag, icon: "icons/icon-192.png", badge: "icons/icon-192.png",
     data: { url: d.url || "./#gewohnheiten" }
   }));
 });

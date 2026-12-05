@@ -115,6 +115,10 @@ mit zwei neuronalen bulgarischen Stimmen (Frau/Mann, über edge-tts; Ersatz gTTS
 über jsDelivr (`ton.js`), langsam = 0,7-fache Geschwindigkeit; ohne Aufnahme fällt sie auf die Gerätestimme zurück.
 Dateinamen berechnet `audio-keys.js` (gleich in App und Workflow).
 
+**Serien-Warnung:** Solange heute noch keine Lektion gemacht ist und eine Serie läuft, warnt die App abends (Standard 20:00, 22:00, 23:30)
+mit der Restzeit bis Mitternacht – in der App als Countdown oben, bei geschlossener App per Push (auch auf dem Sperrbildschirm;
+die neue Warnung ersetzt die vorige). Dazu optional eine tägliche Tagesziel-Erinnerung.
+
 ## News
 
 Browser dürfen die RSS-Feeds der Zeitungen nicht direkt abrufen (CORS). Deshalb holt der Workflow

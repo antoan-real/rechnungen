@@ -63,7 +63,7 @@ export function startReminders(ctx) {
     });
     for (const r of dueReflect(reflectCfg, { ...s, card: todaysCard(cards, reflectCfg, d).card }, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#reflektor", tag: `${r.key}-${d}`, title: r.title, body: r.body });
     for (const r of dueChess(chessCfg, chessState, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#schach", tag: `${r.key}-${d}`, title: r.title, body: r.body });
-    for (const r of dueLang(langDoc, d, hhmm, s.sent)) messages.push({ keys: [r.key], url: "./#sprachen", tag: `${r.key}-${d}`, title: r.title, body: r.body });
+    for (const r of dueLang(langDoc, d, hhmm, s.sent)) messages.push({ keys: r.keys || [r.key], url: "./#sprachen", tag: r.tag || `${r.key}-${d}`, title: r.title, body: r.body });
     if (!messages.length) return;
     const mark = Object.fromEntries(messages.flatMap(m => m.keys).map(k => [k, true]));
     Object.assign(s.sent, mark);
