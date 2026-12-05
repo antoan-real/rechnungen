@@ -50,11 +50,15 @@ Jeder Bereich ist ein eigenes Modul unter `js/modules/`, Daten liegen pro Nutzer
 - Mehrere PDFs zusammenfügen (pdf-lib) und komprimieren (Ghostscript als WebAssembly, AGPL-3.0) – komplett im Browser,
   nichts wird hochgeladen oder gespeichert; Stufen Nicht / Leicht (150 dpi) / Stark (110 dpi) / Maximal (72 dpi)
 
-## Schach-Analyse ✅
-- Partien eines chess.com-Kontos laden (öffentliche Schnittstelle, kein Login) oder PGN einfügen
-- Stockfish 10 im Browser: Bewertung jedes Zugs (Bester Zug … Patzer), Genauigkeit, Bewertungskurve,
-  Pfeil für den besseren Zug, Erklärung zu Fehlern (Materialverlust, verpasstes Matt, verpasste Chance)
-- Nichts wird gespeichert außer dem zuletzt benutzten chess.com-Namen (im Browser)
+## Schach ✅
+- Partien von chess.com und Lichess (Benutzernamen werden gespeichert), Filter, Suche, ältere Partien nachladen, PGN einfügen
+- Stockfish 19 Lite im Browser (mehrere Engines parallel), neue Partien werden im Hintergrund ausgewertet
+- 10 Bewertungsstufen (Brillant … Patzer, Buchzug aus dem Lichess-Eröffnungsbuch), Genauigkeit, Spielstärke-Schätzung, Phasen
+- Erklärungen mit Motiven (Gabel, Fesselung, Spieß, Abzug, gefangene/ungedeckte Figur), beste Fortsetzung abspielen,
+  selbst ziehen (Varianten), Top-3-Engine-Varianten, Sprung zum nächsten wichtigen Zug
+- Einblicke: Taktiken gefunden/verpasst, Schachprinzipien, Bedenkzeit pro Zug
+- Üben: eigene Fehler als Puzzles, Puzzle des Tages mit Erinnerung (App und Push), Kachel auf „Heute“
+- Statistik: Genauigkeit im Verlauf, Phasen, Fehlerarten, Eröffnungen mit Weiß/Schwarz
 
 ## Phase 5
 - Englisch lernen

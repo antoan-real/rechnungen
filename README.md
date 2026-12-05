@@ -20,7 +20,7 @@ js/core/                 Datenzugriff, Einstellungen, Erinnerungen, Datums- und 
 js/modules/registry.js   Liste aller Bereiche und Startseiten-Kacheln
 vendor/ghostpdl-1.1.0/   Ghostscript als WebAssembly für „PDF komprimieren“ (AGPL-3.0, unverändert, siehe README dort)
 js/modules/*.js          ein Bereich pro Datei bzw. Ordner
-js/modules/schach/       Schach-Analyse: chess.com-Partien laden, Stockfish (CDN) im Web Worker, Figuren „cburnett“
+js/modules/schach/       Schach: chess.com/Lichess-Partien, Stockfish 19 (vendor/stockfish), Auswertung, Üben, Statistik
 sw.js                    Service Worker (Offline-Start)
 firestore.rules          Sicherheitsregeln für Firestore
 rechnungen-alt.html      frühere Einzelseite des Rechnungstools (Notlösung, gleiche Daten)
