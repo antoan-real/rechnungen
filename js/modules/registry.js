@@ -12,7 +12,7 @@ export const MODULES = [
   { id: "schach", title: "Schach", icon: "crown", color: "chess", wide: true, load: () => import("./schach/index.js") },
   { id: "video", title: "Video zu Text", icon: "video", color: "indigo", load: () => import("./video.js") },
   { id: "pdf", title: "PDF komprimieren", icon: "file-down", color: "brown", load: () => import("./pdf.js") },
-  { id: "englisch", title: "Englisch", icon: "languages", color: "cyan", soon: "Phase 5", text: "Englisch lernen." },
+  { id: "sprachen", title: "Sprachen", icon: "languages", color: "cyan", load: () => import("./sprachen/index.js") },
   { id: "trading", title: "Trading", icon: "trending-up", color: "mint", soon: "Phase 5", text: "Trading." }
 ];
 
@@ -35,6 +35,7 @@ export const WIDGETS = [
   { id: "thought", title: "Gedanke des Tages", head: "Gedanke des Tages", link: "reflektor", module: "reflektor", wide: true },
   { id: "gratitude", title: "Check-in heute (Dankbarkeit)", head: "Check-in", link: "reflektor", module: "reflektor" },
   { id: "memory", title: "Erinnerung (gelegentlich)", head: "Erinnerung", link: "reflektor", module: "reflektor" },
+  { id: "sprachen-heute", title: "Sprachen: Serie und Tagesziel", head: "Bulgarisch", link: "sprachen", module: "sprachen" },
   { id: "schach-heute", title: "Schach: letzte Partie und Puzzle", head: "Schach", link: "schach", module: "schach" }
 ];
 

@@ -60,8 +60,17 @@ Jeder Bereich ist ein eigenes Modul unter `js/modules/`, Daten liegen pro Nutzer
 - Üben: eigene Fehler als Puzzles, Puzzle des Tages mit Erinnerung (App und Push), Kachel auf „Heute“
 - Statistik: Genauigkeit im Verlauf, Phasen, Fehlerarten, Eröffnungen mit Weiß/Schwarz
 
+## Sprachen ✅
+- Bereich „Sprachen“ (ersetzt den Platzhalter „Englisch“), Bulgarisch als erste Sprache, Englisch folgt
+- Lernpfad: Alphabet (6 Lektionen) und 9 Einheiten (Begrüßen, Vorstellen, Zahlen, Familie, Essen, Verstehen, Unterwegs,
+  Zeit, Befinden) mit Wort-Lektionen, Satz-Lektion und Hörgeschichte mit Verständnisfragen
+- Übungen mit Hörfokus: Hören → Bedeutung, Hören → Wort, Diktat mit Wortbausteinen, Satzbedeutung, Paare, Übersetzen
+- Jede Aufnahme normal und langsam, Umschrift abschaltbar, falsche Antworten kommen am Ende der Lektion noch einmal
+- Karteikasten-Wiederholung (fällige Wörter/Sätze), Hörtraining nur mit Audio, Wörterliste mit Suche
+- XP, Tagesziel, Serie, Kachel auf „Heute“, Erinnerung (App und Push), wenn das Tagesziel offen ist
+
 ## Phase 5
-- Englisch lernen
+- Englisch im Bereich Sprachen
 - Trading
 
 ## Entscheidungen
