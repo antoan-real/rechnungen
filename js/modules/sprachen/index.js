@@ -1,6 +1,6 @@
 // Sprachen: Bulgarisch lernen auf einem Lernpfad aus Abschnitten, Einheiten und kurzen Lektionen, mit Schwerpunkt
 // Hören und Verstehen. Echte Sprachaufnahmen (ton.js), Einstufung beim Start, Einheiten/Abschnitte überspringen,
-// Gespräche mit eingestreuten Fragen. Ansichten: Lernen · Üben · Wörter · Einstellungen. Englisch folgt.
+// Gespräche mit eingestreuten Fragen. Ansichten: Lernen · Üben · Wörter · Profil (mit Einstellungen). Englisch folgt.
 // Daten: settings/sprachen (siehe ../sprachen-core.js), Inhalte: ./kurs-bg*.js
 import { esc, confirmBox, openSheet } from "../../core/ui.js";
 import { icon } from "../../core/icons.js";
@@ -67,6 +67,19 @@ const LEVELS = [
 ];
 const PLACEMENT_GROUPS = [["abc"], ["hallo", "ich", "zahlen"], C.sections[0].units.slice(4).map(u => u.id), C.sections[1].units.map(u => u.id), C.sections[2].units.map(u => u.id)];
 
+const AVATARS = ["Тони", "Ани", "Мила", "Боби", "Мария", "Елена", "Иван", "Георги", "Мама", "Татко", "Баба", "Дядо"];
+/** Längste Serie aus den Tagen mit XP */
+function longestStreak(days) {
+  let best = 0, run = 0, prev = null;
+  for (const d of Object.keys(days || {}).filter(k => days[k] > 0).sort()) { run = prev && plusDays(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+/** Niveau nach Fortschritt im Kurs */
+function levelOf(p) {
+  const idx = (L.nextLesson(C, p)?.index ?? C.lessons.length);
+  const sec = C.sections.findLast(sec => sec.units[0].lessons[0].index <= idx) || C.sections[0];
+  return idx >= C.lessons.length ? "A2 geschafft" : `${sec.level} · Abschnitt ${sec.index + 1}`;
+}
 const bubble = (inner, cls = "") => `<div class="sp-bubble ${cls}">${inner}</div>`;
 const playBtn = (text, voice, big = false) => `<button type="button" class="sp-play ${big ? "big" : ""}" data-play="${esc(text)}" data-voice="${voice || ""}" aria-label="Anhören">${icon("volume", { size: big ? 30 : 20 })}</button>`;
 const slowBtn = (text, voice) => `<button type="button" class="sp-slow" data-slow="${esc(text)}" data-voice="${voice || ""}" aria-label="Langsam anhören">${icon("turtle", { size: 26, stroke: 2 })}</button>`;
@@ -83,38 +96,62 @@ export function mount(el, ctx) {
     const y = window.scrollY;
     if (!c.placed) { drawOnboarding(); return; }
     const xpToday = p.days[d] || 0, streak = streakOf(p.days, d), pct = Math.min(100, Math.round(xpToday / c.goal * 100));
+    if (tab === "einst") tab = "profil";
+    const av = c.avatar || "Тони";
     el.innerHTML = `<div class="sp">
-      <div class="sp-head">
-        <button type="button" class="sp-chip" data-lang aria-label="Sprache wählen">${flagBg()}<span>Bulgarisch</span>${icon("chevron-down", { size: 16 })}</button>
-        <div class="sp-headstats">
-          <span class="sp-stat fire ${streak ? "on" : ""}" title="Serie">${icon("flame", { size: 22, fill: !!streak })}<b>${streak}</b></span>
-          <span class="sp-stat xp" title="XP gesamt">${icon("zap", { size: 22, fill: true })}<b>${p.xp}</b></span>
-          <span class="sp-stat goal" title="Tagesziel"><i class="sp-mini-ring" style="--p:${pct}"></i><b>${xpToday}/${c.goal}</b></span>
-        </div>
+      <div class="sp-topbar">
+        <button type="button" class="sp-tb lang" data-lang aria-label="Sprache: Bulgarisch. Wechseln">${flagBg(30)}${icon("chevron-down", { size: 14 })}</button>
+        <button type="button" class="sp-tb fire ${streak ? "on" : ""}" data-streak aria-label="Serie: ${streak} Tage">${icon("flame", { size: 24, fill: !!streak })}<b>${streak}</b></button>
+        <button type="button" class="sp-tb xp" data-tab="profil" aria-label="${p.xp} XP">${icon("zap", { size: 24, fill: true })}<b>${p.xp}</b></button>
+        <button type="button" class="sp-tb goal" data-streak aria-label="Tagesziel ${xpToday} von ${c.goal} XP"><i class="sp-mini-ring" style="--p:${pct}"></i><b>${xpToday}/${c.goal}</b></button>
+        <button type="button" class="sp-tb me" data-tab="profil" aria-label="Mein Profil">${figure(av, genderOf(av), 38)}</button>
       </div>
-      <div class="sp-tabs" role="tablist">${[["lernen", "Lernen", "star"], ["ueben", "Üben", "dumbbell"], ["woerter", "Wörter", "book"], ["einst", "Einstellungen", "settings"]]
+      <div class="sp-tabs" role="tablist">${[["lernen", "Lernen", "star"], ["ueben", "Üben", "dumbbell"], ["woerter", "Wörter", "book"], ["profil", "Profil", "user"]]
         .map(([id, t, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${icon(ic, { size: 18 })}<span>${t}</span></button>`).join("")}</div>
       <div id="sp-body"></div></div>`;
     el.querySelector("[data-lang]").onclick = chooseLang;
+    el.querySelectorAll("[data-streak]").forEach(b => b.onclick = showStreak);
     el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; sessionStorage.setItem("sp-tab", tab); scrolled = true; draw(); window.scrollTo(0, 0); });
     const body = el.querySelector("#sp-body");
     if (tab === "lernen") drawPath(body, p, c);
     else if (tab === "ueben") drawPractice(body, p, c, d);
     else if (tab === "woerter") drawWords(body, p, c);
-    else drawSettings(body, p, c);
+    else drawProfile(body, p, c, d);
     if (tab === "lernen" && !scrolled) { scrolled = true; requestAnimationFrame(() => el.querySelector(".sp-node.cur")?.scrollIntoView({ block: "center" })); }
     else window.scrollTo(0, y);
     wirePlay(el);
   }
 
   function chooseLang() {
+    const p = prog(), done = Object.keys(p.done).length;
     openSheet((s, close) => {
       s.classList.add("sp", "sp-sheet");
-      s.innerHTML = `<div class="sheet-head"><h3>Sprache</h3><button type="button" class="btn icon ghost" data-x aria-label="Schließen">${icon("x")}</button></div>
-        <div class="list"><button type="button" class="cell" data-close>${flagBg(30)}<span class="c-main"><span>Bulgarisch</span><small>${C.units.length} Einheiten · ${C.lessons.length} Lektionen</small></span>${icon("check", { size: 20 })}</button>
-        <div class="cell" style="opacity:.6">${flagEn(30)}<span class="c-main"><span>Englisch</span><small>kommt bald</small></span></div></div>`;
+      s.innerHTML = `<div class="sheet-head"><h3>Meine Sprachen</h3><button type="button" class="btn icon ghost" data-x aria-label="Schließen">${icon("x")}</button></div>
+        <div class="sp-langs">
+          <button type="button" class="sp-card sp-langc on" data-close>${flagBg(44)}<span class="sp-level-t"><b>Bulgarisch</b><small>${levelOf(p)} · ${p.xp} XP · ${done}/${C.lessons.length} Lektionen</small></span>${icon("check", { size: 22, stroke: 3 })}</button>
+          <div class="sp-card sp-langc soon">${flagEn(44)}<span class="sp-level-t"><b>Englisch</b><small>Kurs in Arbeit, kommt bald</small></span><span class="sp-pill">bald</span></div>
+        </div>
+        <p class="note">Jede Sprache hat ihren eigenen Lernpfad, eigene XP und eigenen Lernstand. Deine Serie zählt für alle Sprachen zusammen.</p>`;
       s.querySelector("[data-x]").onclick = close; s.querySelector("[data-close]").onclick = close;
-    }, { label: "Sprache" });
+    }, { label: "Meine Sprachen" });
+  }
+
+  function showStreak() {
+    const p = prog(), c = cfg(), d = today(), streak = streakOf(p.days, d), best = longestStreak(p.days), xp = p.days[d] || 0;
+    // Kalender: die letzten 5 Wochen, Montag zuerst
+    const dt = new Date(); const back = (dt.getDay() + 6) % 7 + 28;
+    const cells = Array.from({ length: back + 1 }, (_, i) => plusDays(d, i - back));
+    openSheet((s, close) => {
+      s.classList.add("sp", "sp-sheet");
+      s.innerHTML = `<div class="sheet-head"><h3>Serie</h3><button type="button" class="btn icon ghost" data-x aria-label="Schließen">${icon("x")}</button></div>
+        <div class="sp-streak-hero"><span class="sp-streak-big">${icon("flame", { size: 56, fill: true })}<b>${streak}</b></span>
+          <div><b>${streak === 1 ? "1 Tag" : `${streak} Tage`} in Folge</b><small>${p.days[d] ? "Heute schon geschafft!" : streak ? "Mach heute eine Lektion, damit die Serie hält." : "Starte heute deine Serie."}</small></div></div>
+        <div class="sp-goalcard"><span>Tagesziel</span><div class="sp-bar"><i style="width:${Math.min(100, Math.round(xp / c.goal * 100))}%;background:var(--ok-c)"></i></div><b>${xp} / ${c.goal} XP</b></div>
+        <div class="sp-cal" role="img" aria-label="Lerntage der letzten Wochen">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(x => `<span class="h">${x}</span>`).join("")}
+          ${cells.map(x => `<span class="${p.days[x] ? "on" : ""} ${x === d ? "today" : ""}">${+x.slice(8)}</span>`).join("")}</div>
+        <div class="sp-stats2"><div><b>${best}</b><span>Längste Serie</span></div><div><b>${Object.keys(p.days).length}</b><span>Lerntage</span></div></div>`;
+      s.querySelector("[data-x]").onclick = close;
+    }, { label: "Serie" });
   }
 
   /* ----- Einstufung beim ersten Start ----- */
@@ -271,13 +308,54 @@ export function mount(el, ctx) {
     inp.oninput = () => { search = inp.value; const pos = inp.selectionStart; draw(); const n = el.querySelector(".sp-search"); n.focus(); n.setSelectionRange(pos, pos); };
   }
 
+  /* ----- Profil ----- */
+  function drawProfile(body, p, c, d) {
+    const name = ctx.settings?.()?.name || (ctx.user?.email || "").split("@")[0] || "Du";
+    const av = c.avatar || "Тони", first = Object.keys(p.days).sort()[0];
+    const week = Array.from({ length: 7 }, (_, i) => plusDays(d, i - 6)), max = Math.max(c.goal, ...week.map(x => p.days[x] || 0));
+    const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    body.innerHTML = `<div class="sp-prof">
+        <div class="sp-prof-av">${figure(av, genderOf(av), 112)}<button type="button" class="sp-btn ghost small" data-avatar>${icon("pencil", { size: 16 })} Figur</button></div>
+        <div class="sp-prof-t"><h2>${esc(name)}</h2><small>${first ? `Lernt seit ${new Date(first).toLocaleDateString("de-DE", { month: "long", year: "numeric" })}` : "Noch keine Lektion"}</small>
+          <div class="sp-prof-flags">${flagBg(28)} <span>Bulgarisch · ${levelOf(p)}</span></div></div>
+      </div>
+      <h2 class="sec-h">Statistik</h2>
+      <div class="sp-stats2 six">
+        <div>${icon("flame", { size: 22, fill: true })}<b>${streakOf(p.days, d)}</b><span>Tage Serie</span></div>
+        <div>${icon("zap", { size: 22, fill: true })}<b>${p.xp}</b><span>XP gesamt</span></div>
+        <div>${icon("trophy", { size: 22 })}<b>${longestStreak(p.days)}</b><span>Längste Serie</span></div>
+        <div>${icon("star", { size: 22, fill: true })}<b>${Object.keys(p.done).length}</b><span>Lektionen</span></div>
+        <div>${icon("book", { size: 22 })}<b>${wordsLearned(p)}</b><span>Wörter</span></div>
+        <div>${icon("calendar", { size: 22 })}<b>${Object.keys(p.days).length}</b><span>Lerntage</span></div>
+      </div>
+      <h2 class="sec-h">Diese Woche</h2>
+      <div class="card sp-week">${week.map(x => `<div class="sp-wk ${x === d ? "today" : ""}"><span class="sp-wk-v">${p.days[x] || ""}</span><i style="height:${Math.round((p.days[x] || 0) / max * 100)}%"></i><span>${WD[new Date(x).getDay()]}</span></div>`).join("")}</div>
+      <h2 class="sec-h">Sprachen</h2>
+      <div class="sp-langs"><button type="button" class="sp-card sp-langc on" data-lang2>${flagBg(40)}<span class="sp-level-t"><b>Bulgarisch</b><small>${levelOf(p)} · ${p.xp} XP</small></span>${icon("chevron-right", { size: 20 })}</button>
+        <div class="sp-card sp-langc soon">${flagEn(40)}<span class="sp-level-t"><b>Englisch</b><small>kommt bald</small></span></div></div>
+      <div id="sp-settings"></div>`;
+    body.querySelector("[data-avatar]").onclick = chooseAvatar;
+    body.querySelector("[data-lang2]").onclick = chooseLang;
+    drawSettings(body.querySelector("#sp-settings"), p, c);
+  }
+  function chooseAvatar() {
+    const cur = cfg().avatar || "Тони";
+    openSheet((s, close) => {
+      s.classList.add("sp", "sp-sheet");
+      s.innerHTML = `<div class="sheet-head"><h3>Deine Figur</h3><button type="button" class="btn icon ghost" data-x aria-label="Schließen">${icon("x")}</button></div>
+        <div class="sp-avs">${AVATARS.map(n => `<button type="button" class="sp-card sp-av ${n === cur ? "on" : ""}" data-av="${n}" aria-label="${n}">${figure(n, genderOf(n), 72)}<small lang="bg">${n}</small></button>`).join("")}</div>`;
+      s.querySelector("[data-x]").onclick = close;
+      s.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { saveCfg({ avatar: b.dataset.av }); close(); });
+    }, { label: "Figur wählen" });
+  }
+
   /* ----- Einstellungen ----- */
   function drawSettings(body, p, c) {
     const sw = (key, on) => `<label class="switch"><input type="checkbox" data-sw="${key}" ${on ? "checked" : ""}><span></span></label>`;
     const st = T.status();
     body.innerHTML = `<section class="grp"><h2 class="sec-h">Lernen</h2><div class="list">
         <div class="cell"><span class="c-main"><span>Tagesziel</span><small>Eine Lektion bringt 10–15 XP</small></span></div>
-        <div class="cell" style="padding-bottom:12px"><div class="seg full" role="group" aria-label="Tagesziel">${[[10, "Locker"], [20, "Normal"], [30, "Ernsthaft"], [50, "Intensiv"]].map(([g, t]) => `<button type="button" data-goal="${g}" aria-pressed="${c.goal === g}">${t} · ${g}</button>`).join("")}</div></div>
+        <div class="cell" style="padding-bottom:12px"><div class="seg full" role="group" aria-label="Tagesziel">${[[10, "Locker"], [20, "Normal"], [30, "Ernsthaft"], [50, "Intensiv"]].map(([g, t]) => `<button type="button" data-goal="${g}" aria-pressed="${c.goal === g}" title="${t}">${g} XP</button>`).join("")}</div></div>
         <div class="cell"><span class="c-main"><span>Hörfokus</span><small>Mehr Hörübungen, Gesprächstext erst auf Wunsch</small></span>${sw("focus", c.focus)}</div>
         <div class="cell"><span class="c-main"><span>Umschrift anzeigen</span><small>Lateinische Buchstaben unter dem Kyrillischen</small></span>${sw("translit", c.translit)}</div>
         <div class="cell"><span class="c-main"><span>Immer langsam abspielen</span><small>Sonst gibt es den Schildkröten-Knopf</small></span>${sw("slow", c.slow)}</div>
@@ -307,6 +385,7 @@ export function mount(el, ctx) {
   }
 
   function wirePlay(root) {
+    root.querySelectorAll("[data-play], [data-slow]").forEach(b => b.onpointerdown = () => T.preload([{ text: b.dataset.play || b.dataset.slow, voice: b.dataset.voice || undefined }]));
     root.querySelectorAll("[data-play]").forEach(b => b.onclick = e => { e.stopPropagation(); T.say(b.dataset.play, { voice: b.dataset.voice || undefined, slow: cfg().slow }); });
     root.querySelectorAll("[data-slow]").forEach(b => b.onclick = e => { e.stopPropagation(); T.say(b.dataset.slow, { voice: b.dataset.voice || undefined, slow: true }); });
   }
@@ -414,7 +493,7 @@ export function mount(el, ctx) {
       wire();
       bodyEl.querySelector("[data-replay]") && (bodyEl.querySelector("[data-replay]").onclick = async () => { for (const x of meta.story.lines) { if (!runner) return; await say(x.bg, x.voice); } });
       wireOpts(s, o => { if (s.speakOpts) say(o); });
-      if (listen) setTimeout(() => say(s.say, s.voice), 300);
+      if (listen) setTimeout(() => say(s.say, s.voice), 60);
     }
 
     function showChat(s) {
@@ -425,7 +504,7 @@ export function mount(el, ctx) {
         </div>${optsHtml(s, true)}`;
       wire();
       wireOpts(s, o => say(o, LINE_VOICE.get(o)));
-      setTimeout(() => say(s.prev.bg, s.prev.voice), 300);
+      setTimeout(() => say(s.prev.bg, s.prev.voice), 60);
     }
 
     function showOrder(s) {
@@ -443,7 +522,7 @@ export function mount(el, ctx) {
         <div class="sp-answer" aria-label="Deine Antwort"></div><div class="sp-bank" aria-label="Wortbausteine"></div>`;
       wire(); drawTiles();
       sel = () => picked.map(i => tiles.find(x => x.i === i).t).join(" ");
-      if (s.say) setTimeout(() => say(s.say, s.voice), 300);
+      if (s.say) setTimeout(() => say(s.say, s.voice), 60);
     }
 
     function showMatch(s) {

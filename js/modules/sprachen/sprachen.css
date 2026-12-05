@@ -225,3 +225,68 @@ body.sp-locked { overflow: hidden }
   .sp-confetti i { animation: sp-fall 2.4s ease-in calc(var(--i) * 35ms) 1 forwards }
   @keyframes sp-fall { 0% { opacity: 1; transform: translateY(0) rotate(0) } 100% { opacity: 0; transform: translateY(520px) rotate(540deg) } }
 }
+/* Dialoge (z. B. „Lektion beenden?“) müssen über der Lektion liegen */
+body.sp-locked .overlay { z-index: 140 }
+body.sp-locked #toast-root { z-index: 150 }
+
+/* Kopfleiste (bleibt oben stehen) */
+.sp-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 calc(-1 * var(--gutter)) 12px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) var(--gutter) 8px; background: var(--bg); border-bottom: 2px solid var(--edge) }
+@media (min-width: 900px) { .sp-topbar { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; top: 0 } }
+.sp-tb { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; border-radius: 12px; min-height: 44px; min-width: 44px; padding: 4px 6px; cursor: pointer; font-weight: 900; font-size: calc(18px * var(--fs)); color: var(--muted); justify-content: center }
+.sp-tb:hover { background: var(--surface-2) }
+.sp-tb.lang { color: var(--muted) }
+.sp-tb.fire.on { color: var(--fire) }
+.sp-tb.xp { color: var(--gold) }
+.sp-tb.goal b { color: var(--ink); font-size: calc(15px * var(--fs)) }
+.sp-tb.me { padding: 0; width: 46px; height: 46px; border-radius: 50%; background: var(--surface); border: 2px solid var(--edge); overflow: hidden }
+.sp-tb.me .sp-fig { margin-top: 6px }
+@container (max-width: 360px) { .sp-tb.goal b { display: none } }
+
+/* Sprachen-Auswahl */
+.sp-langs { display: flex; flex-direction: column; gap: 10px }
+.sp-langc.on { border-color: color-mix(in srgb, #1D9BF0 60%, var(--edge)); background: color-mix(in srgb, #1D9BF0 8%, var(--surface)) }
+.sp-langc.on > .ic { color: #1D9BF0 }
+.sp-langc.soon { cursor: default; opacity: .75 }
+.sp-pill:not(.ok) { background: var(--surface-2); color: var(--muted) }
+
+/* Serie */
+.sp-streak-hero { display: flex; align-items: center; gap: 16px; background: color-mix(in srgb, var(--fire) 12%, var(--surface)); border-radius: 18px; padding: 14px 16px }
+.sp-streak-hero b { font-size: calc(18px * var(--fs)); font-weight: 900; display: block }
+.sp-streak-hero small { color: var(--ink-2); font-weight: 700 }
+.sp-streak-big { position: relative; color: var(--fire); display: grid; place-items: center; flex: none }
+.sp-streak-big b { position: absolute; bottom: 6px; color: #fff; font-size: calc(18px * var(--fs)) }
+.sp-goalcard { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border-radius: 16px; padding: 12px 14px; font-weight: 800 }
+.sp-goalcard span { color: var(--muted); font-size: calc(13px * var(--fs)); text-transform: uppercase; letter-spacing: .05em }
+.sp-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; background: var(--surface); border-radius: 16px; padding: 12px }
+.sp-cal span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-weight: 800; font-size: calc(14px * var(--fs)); color: var(--muted) }
+.sp-cal span.h { aspect-ratio: auto; font-size: calc(12px * var(--fs)) }
+.sp-cal span.on { background: var(--fire); color: #fff }
+.sp-cal span.today { outline: 2px solid var(--fire); outline-offset: -2px }
+.sp-stats2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.sp-stats2.six { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+@container (min-width: 560px) { .sp-stats2.six { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.sp-stats2 > div { background: var(--surface); border: 2px solid var(--edge); border-radius: 16px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center }
+.sp-stats2 > div .ic { grid-row: span 2; color: var(--gold) }
+.sp-stats2 > div:nth-child(1) .ic { color: var(--fire) }
+.sp-stats2 b { font-size: calc(22px * var(--fs)); font-weight: 900 }
+.sp-stats2 span { color: var(--muted); font-weight: 700; font-size: calc(13px * var(--fs)) }
+
+/* Profil */
+.sp-prof { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 2px solid var(--edge); border-bottom-width: 5px; border-radius: 22px; padding: 16px; margin-bottom: 6px }
+.sp-prof-av { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none }
+.sp-prof-av .sp-fig { background: color-mix(in srgb, #1D9BF0 14%, var(--surface)); border-radius: 50% }
+.sp-prof-t { min-width: 0; display: flex; flex-direction: column; gap: 4px }
+.sp-prof-t h2 { font-size: calc(26px * var(--fs)); font-weight: 900; overflow-wrap: anywhere }
+.sp-prof-t small { color: var(--muted); font-weight: 700 }
+.sp-prof-flags { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: calc(15px * var(--fs)) }
+.sp-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 150px }
+.sp-wk { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; font-weight: 800; font-size: calc(12px * var(--fs)); color: var(--muted) }
+.sp-wk i { width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px; background: var(--gold); min-height: 4px }
+.sp-wk.today { color: var(--ink) }
+.sp-wk-v { color: var(--ink); min-height: 1em }
+.sp-avs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px }
+.sp-av { flex-direction: column; gap: 4px; padding: 10px; align-items: center }
+.sp-av.on { border-color: #1D9BF0 }
+.sp-av small { font-weight: 800 }
+.sp .sec-h { text-transform: uppercase; color: var(--muted); font-size: calc(13px * var(--fs)); font-weight: 800; letter-spacing: .04em; margin-top: 18px }
