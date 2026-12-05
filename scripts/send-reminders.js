@@ -84,7 +84,7 @@ for (const [uid, tokens] of byUser) {
     }
     const langDoc = (await base.collection("settings").doc("sprachen").get()).data();
     for (const r of dueLang(langDoc, date, hhmm, sent, CATCH_UP_MINUTES))
-      messages.push({ keys: [r.key], url: "./#sprachen", tag: `${r.key}-${date}`, title: r.title, body: r.body });
+      messages.push({ keys: r.keys || [r.key], url: "./#sprachen", tag: r.tag || `${r.key}-${date}`, title: r.title, body: r.body });
     if (!messages.length) continue;
 
     const delivered = [];

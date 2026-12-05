@@ -67,6 +67,12 @@ const LEVELS = [
 ];
 const PLACEMENT_GROUPS = [["abc"], ["hallo", "ich", "zahlen"], C.sections[0].units.slice(4).map(u => u.id), C.sections[1].units.map(u => u.id), C.sections[2].units.map(u => u.id)];
 
+/** Zeit bis Mitternacht als h:mm:ss */
+function countdown() {
+  const n = new Date(), m = new Date(n); m.setHours(24, 0, 0, 0);
+  const s = Math.max(0, Math.floor((m - n) / 1000)), h = Math.floor(s / 3600), mi = Math.floor(s / 60) % 60, se = s % 60;
+  return `${h}:${String(mi).padStart(2, "0")}:${String(se).padStart(2, "0")}`;
+}
 const AVATARS = ["Тони", "Ани", "Мила", "Боби", "Мария", "Елена", "Иван", "Георги", "Мама", "Татко", "Баба", "Дядо"];
 /** Längste Serie aus den Tagen mit XP */
 function longestStreak(days) {
@@ -105,12 +111,14 @@ export function mount(el, ctx) {
         <button type="button" class="sp-tb xp" data-tab="profil" aria-label="${p.xp} XP">${icon("zap", { size: 24, fill: true })}<b>${p.xp}</b></button>
         <button type="button" class="sp-tb goal" data-streak aria-label="Tagesziel ${xpToday} von ${c.goal} XP"><i class="sp-mini-ring" style="--p:${pct}"></i><b>${xpToday}/${c.goal}</b></button>
         <button type="button" class="sp-tb me" data-tab="profil" aria-label="Mein Profil">${figure(av, genderOf(av), 38)}</button>
+      ${!xpToday && streak ? `<div class="sp-warn" role="status">${icon("flame", { size: 30, fill: true })}<div><b>Deine ${streak}-Tage-Serie endet in <span class="sp-cd" data-cd>${countdown()}</span></b><small>Eine Lektion reicht, um sie zu verlängern.</small></div><button type="button" class="sp-btn small" data-go>Los</button></div>` : ""}
       </div>
       <div class="sp-tabs" role="tablist">${[["lernen", "Lernen", "star"], ["ueben", "Üben", "dumbbell"], ["woerter", "Wörter", "book"], ["profil", "Profil", "user"]]
         .map(([id, t, ic]) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${tab === id}">${icon(ic, { size: 18 })}<span>${t}</span></button>`).join("")}</div>
       <div id="sp-body"></div></div>`;
     el.querySelector("[data-lang]").onclick = chooseLang;
     el.querySelectorAll("[data-streak]").forEach(b => b.onclick = showStreak);
+    el.querySelector("[data-go]") && (el.querySelector("[data-go]").onclick = () => { T.unlock(); const n = L.nextLesson(C, prog()); n ? startLesson(n) : run(L.buildReview(C, prog(), cfg(), today()), { kind: "review", title: "Wiederholen" }); });
     el.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; sessionStorage.setItem("sp-tab", tab); scrolled = true; draw(); window.scrollTo(0, 0); });
     const body = el.querySelector("#sp-body");
     if (tab === "lernen") drawPath(body, p, c);
@@ -362,7 +370,9 @@ export function mount(el, ctx) {
         <div class="cell"><span class="c-main"><span>Töne bei richtig/falsch</span></span>${sw("sounds", c.sounds)}</div>
       </div></section>
       <section class="grp"><h2 class="sec-h">Erinnerung</h2><div class="list">
-        <div class="cell"><span class="c-main"><span>Tägliche Erinnerung</span><small>Nur wenn das Tagesziel noch offen ist</small></span>${sw("reminder", c.reminder.enabled)}</div>
+        <div class="cell"><span class="c-main"><span>Serien-Warnung</span><small>Erinnert abends mit Restzeit bis Mitternacht, solange du heute noch nicht gelernt hast. Erscheint auch auf dem Sperrbildschirm.</small></span>${sw("warn", c.warn.enabled)}</div>
+        <div class="cell sp-warn-times" ${c.warn.enabled ? "" : "hidden"}>${c.warn.times.map((t, i) => `<input class="input" type="time" data-wt="${i}" value="${esc(t)}" aria-label="Warnung ${i + 1}">`).join("")}</div>
+        <div class="cell"><span class="c-main"><span>Tägliche Erinnerung</span><small>Einmal am Tag, solange das Tagesziel noch offen ist</small></span>${sw("reminder", c.reminder.enabled)}</div>
         <label class="cell"><span class="c-main"><span>Uhrzeit</span></span><input class="input" type="time" id="sp-time" value="${esc(c.reminder.time)}" style="width:auto"></label>
       </div></section>
       <section class="grp"><h2 class="sec-h">Ton</h2><div class="list">
@@ -377,8 +387,10 @@ export function mount(el, ctx) {
     body.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => saveCfg({ goal: +b.dataset.goal }));
     body.querySelectorAll("[data-sw]").forEach(i => i.onchange = () => {
       if (i.dataset.sw === "reminder") saveCfg({ reminder: { ...cfg().reminder, enabled: i.checked } });
+      else if (i.dataset.sw === "warn") saveCfg({ warn: { ...cfg().warn, enabled: i.checked } });
       else saveCfg({ [i.dataset.sw]: i.checked });
     });
+    body.querySelectorAll("[data-wt]").forEach(inp => inp.onchange = () => { const times = [...cfg().warn.times]; times[+inp.dataset.wt] = inp.value || times[+inp.dataset.wt]; saveCfg({ warn: { ...cfg().warn, times } }); });
     body.querySelector("#sp-time").onchange = e => saveCfg({ reminder: { ...cfg().reminder, time: e.target.value || DEFAULT_CFG.reminder.time } });
     body.querySelector("#sp-level").onclick = () => confirmBox("Niveau neu wählen? Dein bisheriger Fortschritt bleibt erhalten, übersprungene Einheiten kommen dazu.", "Weiter", () => { el.innerHTML = ""; drawOnboarding(); });
     body.querySelector("#sp-reset").onclick = () => confirmBox("Den gesamten Bulgarisch-Fortschritt (XP, Serie, Lernstand) löschen?", "Zurücksetzen", () => save({ [LANG]: { xp: 0, days: {}, done: {}, items: {} }, cfg: { ...cfg(), placed: false } }).catch(() => {}), { danger: true });
@@ -683,7 +695,8 @@ export function mount(el, ctx) {
     show();
   }
 
-  return () => { unsub(); if (runner) { T.stop(); runner.remove(); document.body.classList.remove("sp-locked"); runner = null; } };
+  const tick = setInterval(() => el.querySelectorAll("[data-cd]").forEach(x => { x.textContent = countdown(); }), 1000);
+  return () => { clearInterval(tick); unsub(); if (runner) { T.stop(); runner.remove(); document.body.classList.remove("sp-locked"); runner = null; } };
 }
 
 /* ---------- Kachel auf „Heute“ ---------- */
@@ -691,12 +704,14 @@ export const widgets = {
   "sprachen-heute"(el) {
     ensureCss();
     el.innerHTML = `<div class="empty">Lade …</div>`;
-    return subscribe(() => {
+    const tick = setInterval(() => el.querySelectorAll("[data-cd]").forEach(x => { x.textContent = countdown(); }), 1000);
+    const stop = subscribe(() => {
       const p = prog(), c = cfg(), d = today(), xp = p.days[d] || 0, streak = streakOf(p.days, d), next = L.nextLesson(C, p);
       const pct = Math.min(100, Math.round(xp / c.goal * 100));
       el.innerHTML = `<div class="ringline"><div class="ring" style="--p:${pct};--rc:#16A34A" aria-hidden="true"><span>${pct} %</span></div>
-          <div><b>${xp} von ${c.goal} XP</b><span>${streak ? `${streak} ${streak === 1 ? "Tag" : "Tage"} Serie` : "Heute schon geübt?"}</span></div></div>
+          <div><b>${xp} von ${c.goal} XP</b><span>${!xp && streak ? `Serie (${streak} Tage) endet in <b class="sp-cd-w" data-cd>${countdown()}</b>` : streak ? `${streak} ${streak === 1 ? "Tag" : "Tage"} Serie` : "Heute schon geübt?"}</span></div></div>
         <a class="btn block" href="#sprachen">${next ? `${p.xp ? "Weiterlernen" : "Loslegen"}: ${esc(unitOf(next.unit).title)}` : "Wiederholen"}</a>`;
     });
+    return () => { clearInterval(tick); stop(); };
   }
 };

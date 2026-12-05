@@ -507,3 +507,9 @@ body:has(.overlay) #toast-root { bottom: auto; top: calc(16px + env(safe-area-in
 .pdf-sizes span { color: var(--muted); font-weight: 500 }
 .tag-ok { color: var(--ok) }
 .pdf-busy .pdf-item button, .pdf-busy .pdf-drop { pointer-events: none; opacity: .6 }
+
+/* Vorschau der Tab-Leiste („Leiste unten anpassen“) */
+.bar-preview { display: flex; background: var(--tabbar); border: var(--hair) solid var(--line); border-radius: var(--radius); padding: 6px 4px }
+.bar-preview span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); font-size: calc(10px * var(--fs)) }
+.bar-preview span:last-child { color: #8E8E93 }
+.bar-preview small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }

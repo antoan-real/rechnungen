@@ -4,8 +4,9 @@
 //     bg: { xp, days: { "YYYY-MM-DD": xp }, done: { lessonKey: anzahl }, items: { itemId: { b, due, n, w } } } }
 // items: Lernstand je Wort/Satz/Buchstabe nach dem Karteikasten-Prinzip (b = Fach 0–6, due = nächste Wiederholung).
 
-export const DEFAULT_CFG = { placed: false, goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" } };
-export const cfgOf = d => ({ ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) } });
+export const DEFAULT_CFG = { placed: false, goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" },
+  warn: { enabled: true, times: ["20:00", "22:00", "23:30"] } };
+export const cfgOf = d => ({ ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) }, warn: { ...DEFAULT_CFG.warn, ...(d?.cfg?.warn || {}) } });
 export const progOf = (d, lang) => ({ xp: 0, days: {}, done: {}, items: {}, ...(d?.[lang] || {}) });
 
 // Abstände in Tagen je Fach (Fach 0 = heute noch einmal)
@@ -34,16 +35,33 @@ export function grade(item, ok, date) {
 }
 export const isDue = (it, date) => it && it.n > 0 && (it.due || "") <= date;
 
-/** Fällige Erinnerung „Tagesziel Sprachen“ */
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+/** Restzeit bis Mitternacht als Text, z. B. „2 Std. 15 Min.“ */
+export function leftText(hhmm) {
+  const left = 24 * 60 - toMin(hhmm), h = Math.floor(left / 60), m = left % 60;
+  return h ? `${h} Std.${m ? ` ${m} Min.` : ""}` : `${m} Min.`;
+}
+
+/** Fällige Erinnerungen: Tagesziel (einmal) und Serien-Warnungen (mehrmals abends, solange heute nichts gelernt wurde).
+ *  Rückgabe: [{ key, keys, tag, title, body }] – keys werden als verschickt markiert, gleiche tag ersetzt die alte Nachricht. */
 export function dueLang(doc, date, hhmm, sent = {}, catchUp = Infinity) {
-  const cfg = cfgOf(doc), r = cfg.reminder;
-  const min = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-  if (!r.enabled || !r.time || r.time > hhmm || min(hhmm) - min(r.time) > catchUp || sent["lang-goal"]) return [];
-  const p = progOf(doc, "bg"), xp = p.days[date] || 0;
-  if (xp >= cfg.goal) return [];
-  const streak = streakOf(p.days, date);
-  return [{
-    key: "lang-goal", title: "Bulgarisch: Tagesziel",
-    body: xp ? `Noch ${cfg.goal - xp} XP bis zu deinem Tagesziel.` : streak ? `Halte deine Serie von ${streak} ${streak === 1 ? "Tag" : "Tagen"}: eine kurze Lektion reicht.` : "Zeit für eine kurze Lektion. Drei Minuten reichen."
-  }];
+  const cfg = cfgOf(doc), p = progOf(doc, "bg"), xp = p.days[date] || 0, streak = streakOf(p.days, date), out = [];
+  const r = cfg.reminder;
+  if (r.enabled && r.time && r.time <= hhmm && toMin(hhmm) - toMin(r.time) <= catchUp && !sent["lang-goal"] && xp < cfg.goal) {
+    out.push({ key: "lang-goal", keys: ["lang-goal"], tag: `lang-goal-${date}`, title: "Bulgarisch: Tagesziel",
+      body: xp ? `Noch ${cfg.goal - xp} XP bis zu deinem Tagesziel.` : streak ? `Halte deine Serie von ${streak} ${streak === 1 ? "Tag" : "Tagen"}: eine kurze Lektion reicht.` : "Zeit für eine kurze Lektion. Drei Minuten reichen." });
+  }
+  // Serien-Warnung: nur wenn heute noch keine Lektion und eine Serie läuft
+  if (cfg.warn.enabled && !xp && streak > 0) {
+    const due = [...cfg.warn.times].sort().filter(t => t && t <= hhmm && toMin(hhmm) - toMin(t) <= catchUp && !sent[`lang-warn-${t}`]);
+    if (due.length) {
+      const left = 24 * 60 - toMin(hhmm);
+      out.push({
+        key: `lang-warn-${due[due.length - 1]}`, keys: [...due.map(t => `lang-warn-${t}`), ...(sent["lang-goal"] ? [] : ["lang-goal"])], tag: `lang-streak-${date}`,
+        title: left <= 60 ? `Nur noch ${left} Minuten für deine Serie!` : `Deine ${streak}-Tage-Serie ist in Gefahr`,
+        body: `Noch ${leftText(hhmm)} bis Mitternacht. Eine kurze Bulgarisch-Lektion rettet deine Serie.`
+      });
+    }
+  }
+  return out;
 }

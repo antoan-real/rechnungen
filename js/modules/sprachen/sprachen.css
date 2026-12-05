@@ -230,7 +230,7 @@ body.sp-locked .overlay { z-index: 140 }
 body.sp-locked #toast-root { z-index: 150 }
 
 /* Kopfleiste (bleibt oben stehen) */
-.sp-topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 4px; margin: 0 calc(-1 * var(--gutter)) 12px;
+.sp-topbar { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; margin: 0 calc(-1 * var(--gutter)) 12px;
   padding: calc(6px + env(safe-area-inset-top, 0px)) var(--gutter) 8px; background: var(--bg); border-bottom: 2px solid var(--edge) }
 @media (min-width: 900px) { .sp-topbar { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; top: 0 } }
 .sp-tb { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; border-radius: 12px; min-height: 44px; min-width: 44px; padding: 4px 6px; cursor: pointer; font-weight: 900; font-size: calc(18px * var(--fs)); color: var(--muted); justify-content: center }
@@ -290,3 +290,15 @@ body.sp-locked #toast-root { z-index: 150 }
 .sp-av.on { border-color: #1D9BF0 }
 .sp-av small { font-weight: 800 }
 .sp .sec-h { text-transform: uppercase; color: var(--muted); font-size: calc(13px * var(--fs)); font-weight: 800; letter-spacing: .04em; margin-top: 18px }
+
+/* Serien-Warnung mit Countdown */
+.sp-warn { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; background: color-mix(in srgb, var(--fire) 14%, var(--surface)); border: 2px solid color-mix(in srgb, var(--fire) 45%, transparent); border-radius: 18px; padding: 8px 12px; margin: 4px 0 0; color: var(--ink) }
+.sp-warn > .ic { color: var(--fire); flex: none }
+.sp-warn > div { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.sp-warn b { font-weight: 900; font-size: calc(16px * var(--fs)) }
+.sp-warn small { color: var(--ink-2); font-weight: 700 }
+.sp-warn .sp-btn { --u: var(--fire); flex: none }
+.sp-cd { font-variant-numeric: tabular-nums; color: var(--warn) }
+.sp-warn-times { gap: 8px; padding-bottom: 10px }
+.sp-warn-times .input { width: auto; flex: 1; min-width: 0 }
+.sp-cd-w { font-variant-numeric: tabular-nums; color: var(--warn) }
