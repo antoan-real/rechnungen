@@ -195,3 +195,38 @@ input.sch-time.input { width: 130px; flex: 0 0 130px }
 .sch-w-main { display: flex; flex-direction: column; min-width: 0 }
 .sch-w-main small { color: var(--muted) }
 .sch-w-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px }
+
+/* ---------- Serie ---------- */
+.sch-sk { padding: 14px 16px; margin-bottom: 14px; display: grid; gap: 10px }
+.sch-sk.ice { background: linear-gradient(180deg, rgba(90, 170, 255, .16), transparent 70%), var(--surface) }
+.sch-sk.broken { background: linear-gradient(180deg, rgba(229, 67, 58, .12), transparent 70%), var(--surface) }
+.sch-sk-top { display: flex; align-items: center; gap: 12px }
+.sch-sk-ic { font-size: 34px; line-height: 1 }
+.sch-sk-n { display: flex; flex-direction: column; line-height: 1.05 }
+.sch-sk-n b { font-size: calc(30px * var(--fs)); font-weight: 800 }
+.sch-sk-n small { color: var(--muted) }
+.sch-sk-blocks { margin-left: auto; display: grid; grid-template-columns: repeat(2, auto); gap: 2px 4px; justify-items: center; align-items: center }
+.sch-sk-blocks small { grid-column: 1 / -1; color: var(--muted); font-size: calc(12px * var(--fs)); white-space: nowrap }
+.sch-sk-b { font-size: 22px; filter: grayscale(1); opacity: .3 }
+.sch-sk-b.on { filter: none; opacity: 1 }
+.sch-sk-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 420px }
+.sch-sk-d { display: flex; flex-direction: column; align-items: center; gap: 2px }
+.sch-sk-d i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 17px; background: var(--surface-2) }
+.sch-sk-d small { color: var(--muted); font-size: calc(12px * var(--fs)) }
+.sch-sk-d.done i { background: rgba(255, 149, 0, .18) }
+.sch-sk-d.eis i, .sch-sk-d.block i { background: rgba(90, 170, 255, .22) }
+.sch-sk-d.open i { box-shadow: inset 0 0 0 2px var(--accent); background: none }
+.sch-sk-d.miss i { opacity: .5 }
+.sch-sk-d.future i { opacity: .35 }
+.sch-sk-st { font-weight: 600 }
+.sch-sk-st.ok { color: #3E9B2F }
+.sch-sk-st.ice { color: #2F80D8 }
+.sch-sk-rescue { display: grid; gap: 6px }
+.sch-sk-rescue small { color: var(--muted) }
+.sch-sk-bar { display: block; height: 10px; border-radius: 5px; background: var(--surface-2); overflow: hidden }
+.sch-sk-bar i { display: block; height: 100%; width: var(--w); background: #E5433A; transition: width .3s }
+.sch-sk.compact { display: flex; gap: 10px; align-items: center; padding: 0; margin: 0 0 12px; background: none }
+.sch-sk.compact .sch-sk-ic { font-size: 26px }
+.sch-sk-c { display: flex; flex-direction: column; min-width: 0 }
+.sch-sk-c .sch-sk-st, .sch-sk-c .sch-sk-rescue { font-size: calc(13px * var(--fs)); font-weight: 500 }
+.sch-sk-c .sch-sk-rescue { gap: 3px }
