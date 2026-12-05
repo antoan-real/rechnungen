@@ -34,7 +34,8 @@ export const WIDGETS = [
   { id: "open-invoices", title: "Offene Rechnungen", module: "rechnungen", kind: "row" },
   { id: "thought", title: "Gedanke des Tages", head: "Gedanke des Tages", link: "reflektor", module: "reflektor", wide: true },
   { id: "gratitude", title: "Check-in heute (Dankbarkeit)", head: "Check-in", link: "reflektor", module: "reflektor" },
-  { id: "memory", title: "Erinnerung (gelegentlich)", head: "Erinnerung", link: "reflektor", module: "reflektor" }
+  { id: "memory", title: "Erinnerung (gelegentlich)", head: "Erinnerung", link: "reflektor", module: "reflektor" },
+  { id: "schach-heute", title: "Schach: letzte Partie und Puzzle", head: "Schach", link: "schach", module: "schach" }
 ];
 
 export const moduleById = id => id === SETTINGS_MODULE.id ? SETTINGS_MODULE : id === MORE_MODULE.id ? MORE_MODULE : MODULES.find(m => m.id === id);

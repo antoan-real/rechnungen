@@ -1,9 +1,10 @@
-// Verschickt fällige Gewohnheits-Erinnerungen als Push-Nachricht (Firebase Cloud Messaging).
+// Verschickt fällige Erinnerungen (Gewohnheiten, Lebensreflektor, Schach-Puzzle) als Push-Nachricht (Firebase Cloud Messaging).
 // Läuft über GitHub Actions alle 15 Minuten (.github/workflows/reminders.yml).
 // Braucht das Secret FIREBASE_SERVICE_ACCOUNT (JSON des Firebase-Dienstkontos).
 import admin from "firebase-admin";
 import { dueReminders } from "../js/modules/habits-core.js";
 import { dueReflect, periodKey, reflectionId, remindersOf, todaysCard } from "../js/modules/reflect-core.js";
+import { dueChess } from "../js/modules/schach-core.js";
 
 const CATCH_UP_MINUTES = 120; // ältere, verpasste Erinnerungen werden nicht mehr verschickt
 
@@ -74,6 +75,12 @@ for (const [uid, tokens] of byUser) {
     });
     for (const r of dueReflect(reflectCfg, reflectState, date, hhmm, sent, CATCH_UP_MINUTES))
       messages.push({ keys: [r.key], url: "./#reflektor", tag: `${r.key}-${date}`, title: r.title, body: r.body });
+    const chessCfg = (await base.collection("settings").doc("schach").get()).data();
+    if (chessCfg?.puzzleReminder?.enabled) {
+      const chessState = (await base.collection("settings").doc("schachState").get()).data() || {};
+      for (const r of dueChess(chessCfg, chessState, date, hhmm, sent, CATCH_UP_MINUTES))
+        messages.push({ keys: [r.key], url: "./#schach", tag: `${r.key}-${date}`, title: r.title, body: r.body });
+    }
     if (!messages.length) continue;
 
     const delivered = [];
