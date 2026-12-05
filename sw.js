@@ -1,5 +1,5 @@
 // Service Worker: App offline startbar machen. Bei jeder Änderung an App-Dateien VERSION erhöhen.
-const VERSION = "v22";
+const VERSION = "v23";
 const SHELL = `daily-shell-${VERSION}`;
 const RUNTIME = "daily-runtime";
 const FILES = [
@@ -12,11 +12,12 @@ const FILES = [
   "js/modules/rechnungen/index.js", "js/modules/rechnungen/rechnungen.css",
   "js/modules/schach-core.js", "js/modules/schach/index.js", "js/modules/schach/analysis.js", "js/modules/schach/board.js", "js/modules/schach/engine.js",
   "js/modules/schach/review.js", "js/modules/schach/sources.js", "js/modules/schach/pieces.js", "js/modules/schach/schach.css", "js/modules/schach/openings.json",
-  "js/modules/sprachen-core.js", "js/modules/sprachen/index.js", "js/modules/sprachen/kurs-bg.js", "js/modules/sprachen/lektionen.js", "js/modules/sprachen/stimme.js", "js/modules/sprachen/sprachen.css",
+  "js/modules/sprachen-core.js", "js/modules/sprachen/index.js", "js/modules/sprachen/kurs-bg.js", "js/modules/sprachen/kurs-bg-1.js", "js/modules/sprachen/kurs-bg-2.js", "js/modules/sprachen/kurs-bg-3.js",
+  "js/modules/sprachen/lektionen.js", "js/modules/sprachen/audio-keys.js", "js/modules/sprachen/ton.js", "js/modules/sprachen/figuren.js", "js/modules/sprachen/sprachen.css",
   "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"
 ];
-// Bibliotheken von CDNs: einmal geladen, dann aus dem Cache
-const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs|cdn\.jsdelivr\.net\/npm|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+// Bibliotheken von CDNs und Sprachaufnahmen (jsDelivr): einmal geladen, dann aus dem Cache (auch offline)
+const CDN = /^https:\/\/(www\.gstatic\.com\/firebasejs|cdn\.jsdelivr\.net\/(npm|gh)|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)));

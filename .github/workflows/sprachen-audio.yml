@@ -1,0 +1,54 @@
+name: Sprachaufnahmen erzeugen
+
+# Vertont alle bulgarischen Wörter, Sätze und Gespräche (neuronale Stimmen, eine Frauen- und eine Männerstimme)
+# und legt die MP3-Dateien in den Branch „audio-data“. Nur neue Texte werden erzeugt.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "js/modules/sprachen/kurs-*.js"
+      - "js/modules/sprachen/audio-keys.js"
+      - "scripts/sprachen-audio.*"
+      - ".github/workflows/sprachen-audio.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sprachen-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install edge-tts gTTS
+      - name: Vorhandene Aufnahmen holen
+        run: |
+          if git ls-remote --exit-code origin audio-data >/dev/null 2>&1; then
+            git clone -q --depth 1 -b audio-data "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out
+          else
+            mkdir out && cd out && git init -q -b audio-data && git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: node scripts/sprachen-audio.mjs out/bg > jobs.json
+      - run: python scripts/sprachen-audio.py jobs.json out/bg
+      - name: Veröffentlichen
+        run: |
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Keine neuen Aufnahmen"; exit 0; fi
+          git commit -q -m "Aufnahmen $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin audio-data
