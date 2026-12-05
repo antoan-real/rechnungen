@@ -58,6 +58,8 @@ Jeder Bereich ist ein eigenes Modul unter `js/modules/`, Daten liegen pro Nutzer
   selbst ziehen (Varianten), Top-3-Engine-Varianten, Sprung zum nächsten wichtigen Zug
 - Einblicke: Taktiken gefunden/verpasst, Schachprinzipien, Bedenkzeit pro Zug
 - Üben: eigene Fehler als Puzzles, Puzzle des Tages mit Erinnerung (App und Push), Kachel auf „Heute“
+- Serie: Puzzle des Tages lösen; ein verpasster Tag „auf Eis“, Eisblöcke (alle 7 Tage einer, max. 2) retten weitere Tage,
+  nach einem Bruch 48 Std. Zeit für 10 Puzzles, um die Serie zurückzuholen
 - Statistik: Genauigkeit im Verlauf, Phasen, Fehlerarten, Eröffnungen mit Weiß/Schwarz
 
 ## Sprachen ✅

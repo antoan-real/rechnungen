@@ -5,7 +5,7 @@ import { esc, loadScript, toast } from "../../core/ui.js";
 import { watchDoc, put, merge } from "../../core/data.js";
 import { today, isoDay } from "../../core/dates.js";
 import { lineChart } from "../../core/chart.js";
-import { cfgOf, dailyPuzzle } from "../schach-core.js";
+import { cfgOf, dailyPuzzle, streakView, streakSolvedDaily, streakSolvedAny, settleStreak, BLOCK_EVERY, BLOCK_MAX } from "../schach-core.js";
 import { createPool, createLive, MODES } from "./engine.js";
 import { createAnalysis, reviewGame, slimAn } from "./analysis.js";
 import { createBoard, playSound, THEMES } from "./board.js";
@@ -34,6 +34,36 @@ const once = (name, id) => new Promise(res => {
 });
 const dateTxt = ms => ms ? new Date(ms).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit" }) : "";
 const pct = v => v == null ? "–" : Math.round(v) + " %";
+
+/* ---------- Serie ---------- */
+const WD = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short" });
+function streakHtml(v, compact) {
+  const tage = n => `${n} ${n === 1 ? "Tag" : "Tage"}`;
+  let cls = "", status;
+  if (v.rescue) {
+    cls = "broken";
+    status = `<div class="sch-sk-rescue"><b>Serie retten:</b> löse ${v.rescue.need} Puzzles bis ${esc(dayName(v.rescue.lastDay))}, 23:59 – dann sind deine ${tage(v.rescue.prev)} zurück.
+      <span class="sch-sk-bar"><i style="--w:${100 * v.rescue.got / v.rescue.need}%"></i></span><small>${v.rescue.got} von ${v.rescue.need} gelöst</small></div>`;
+  } else if (v.today) status = `<span class="sch-sk-st ok">Heute erledigt ✓</span>`;
+  else if (v.onIce) { cls = "ice"; status = `<span class="sch-sk-st ice">${v.stock ? "Auf Eis. Verpasst du heute auch, rettet sie ein Eisblock." : "Auf Eis – heute lösen, sonst ist sie weg."}</span>`; }
+  else status = `<span class="sch-sk-st">${v.cur ? "Heute noch offen – löse das Puzzle des Tages." : "Löse das Puzzle des Tages, um eine Serie zu starten."}</span>`;
+  const dots = v.week.map((w, i) => `<span class="sch-sk-d ${w.state}" title="${WD[i]}: ${{ done: "gelöst", eis: "auf Eis", block: "Eisblock", open: "offen", miss: "verpasst", future: "" }[w.state]}"><i>${w.state === "done" ? "🔥" : w.state === "eis" || w.state === "block" ? "🧊" : ""}</i><small>${WD[i]}</small></span>`).join("");
+  const blocks = Array.from({ length: BLOCK_MAX }, (_, i) => `<span class="sch-sk-b ${i < v.stock ? "on" : ""}">🧊</span>`).join("");
+  if (compact) {
+    const line = v.rescue ? `<span class="sch-sk-st">Serie retten: ${v.rescue.got} von ${v.rescue.need} Puzzles bis ${esc(dayName(v.rescue.lastDay))}</span><span class="sch-sk-bar"><i style="--w:${100 * v.rescue.got / v.rescue.need}%"></i></span>`
+      : v.today ? `<span class="sch-sk-st ok">Heute erledigt ✓</span>` : v.onIce ? `<span class="sch-sk-st ice">Auf Eis${v.stock ? " – ein Eisblock schützt sie noch" : " – heute lösen, sonst ist sie weg"}</span>` : `<span class="sch-sk-st">${v.cur ? "Heute noch offen" : "Puzzle des Tages lösen und Serie starten"}</span>`;
+    return `<div class="sch-sk compact ${cls}"><span class="sch-sk-ic">${v.onIce || v.rescue ? "🧊" : "🔥"}</span><span class="sch-sk-c"><span><b class="num">${tage(v.cur)}</b> Serie${v.stock ? ` · ${"🧊".repeat(v.stock)}` : ""}</span>${line}</span></div>`;
+  }
+  return `<div class="card sch-sk ${cls}">
+    <div class="sch-sk-top"><span class="sch-sk-ic">${v.onIce || v.rescue ? "🧊" : "🔥"}</span><span class="sch-sk-n"><b class="num">${v.cur}</b><small>${v.cur === 1 ? "Tag" : "Tage"} Serie</small></span>
+      <span class="sch-sk-blocks" title="Eisblöcke: retten je einen weiteren verpassten Tag">${blocks}<small>${v.stock >= BLOCK_MAX ? "Eisblöcke voll" : `nächster in ${BLOCK_EVERY - v.toward} ${BLOCK_EVERY - v.toward === 1 ? "Tag" : "Tagen"}`}</small></span></div>
+    <div class="sch-sk-week">${dots}</div>
+    ${status}
+    <small class="muted">Rekord: ${tage(v.best)} · Ein verpasster Tag legt die Serie auf Eis, beim zweiten ist sie weg – außer ein Eisblock rettet sie. Alle ${BLOCK_EVERY} Tage gibt es einen neuen (höchstens ${BLOCK_MAX}).</small>
+  </div>`;
+}
+const sameStreak = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
 
 /* ---------- Speichern nach einer Analyse ---------- */
 async function saveAnalysis(meta, G, mode, st) {
@@ -241,7 +271,8 @@ export function mount(el, ctx) {
   }
 
   /* ----- Üben ----- */
-  let pz = { id: null, board: null, tries: 0, fen: null };
+  let pz = { id: null, board: null, tries: 0, fen: null, counted: null };
+  const box2 = () => q("#v-ueben");
   function drawPractice() {
     const box = q("#v-ueben"), all = st?.puzzles || [];
     if (!all.length) { box.innerHTML = `<div class="card sch-empty"><p>Hier übst du mit deinen eigenen Fehlern: Jede ausgewertete Partie liefert Stellungen, in denen du einen besseren Zug hattest. Lass ein paar Partien auswerten, dann geht es los.</p></div>`; return; }
@@ -250,7 +281,8 @@ export function mount(el, ctx) {
     const open = all.filter(p => !p.solved), solvedN = all.length - open.length;
     if (!pz.id || !all.some(p => p.id === pz.id)) pz.id = daily.id && !dailySolved ? daily.id : (open[0] || all[0]).id;
     const p = all.find(x => x.id === pz.id), isDaily = p.id === daily.id, col = p.fen.split(" ")[1], flip = col === "b";
-    box.innerHTML = `
+    const sv = streakView(st.streak, d);
+    box.innerHTML = `${streakHtml(sv)}
       <div class="sch-pz">
         <div class="sch-pz-b"><svg class="sch-board" id="z-board" viewBox="0 0 800 800" role="img" aria-label="Puzzle-Brett"></svg></div>
         <div class="card sch-pz-side">
@@ -263,7 +295,7 @@ export function mount(el, ctx) {
           <p class="note" id="z-count">${solvedN} von ${all.length} gelöst${dailySolved ? " · Puzzle des Tages erledigt ✓" : ""}</p>
         </div>
       </div>`;
-    pz.tries = 0; pz.fen = p.fen;
+    pz.tries = 0; pz.fen = p.fen; pz.counted = null;
     const base = { fen: p.fen, flip, theme: cfg.board, anim: cfg.anim };
     pz.board = createBoard(q("#z-board"), { onMove: (from, to, promo) => tryPuzzle(p, from, to, promo) });
     pz.board.set({ ...base, last: null, interactive: true });
@@ -271,7 +303,7 @@ export function mount(el, ctx) {
     q("#z-hint").onclick = () => { const from = p.best.slice(0, 2), pc = new Chess(p.fen).get(from); pz.board.set({ ...base, last: { from, to: from }, interactive: true }); msg(`Tipp: Es geht um ${pc ? (R.PN[pc.type] === "Dame" ? "die Dame" : "den " + R.PN[pc.type]) : "die Figur"} auf ${from}.`); };
     q("#z-sol").onclick = () => { pz.board.set({ ...base, arrow: { from: p.best.slice(0, 2), to: p.best.slice(2, 4) }, interactive: false }); const mo = R.motifs(p.fen, p.best); msg(`Lösung: ${R.sanOf(p.fen, p.best)}${mo.length ? " – " + mo[0].text : ""}.`); };
     q("#z-game").onclick = () => { once("chessGames", p.g).then(doc => { if (doc) { openGame({ ...doc, id: p.g }); } }); };
-    q("#z-next").onclick = () => { const o = (st?.puzzles || []).filter(x => !x.solved && x.id !== p.id); pz.id = (o[Math.floor(Math.random() * o.length)] || p).id; drawPractice(); };
+    q("#z-next").onclick = () => { const all2 = st?.puzzles || [], o = all2.filter(x => !x.solved && x.id !== p.id), pool = o.length ? o : all2.filter(x => x.id !== p.id); pz.id = (pool[Math.floor(Math.random() * pool.length)] || p).id; drawPractice(); };
   }
   const msg = (t, cls = "") => { const m = q("#z-msg"); if (m) { m.textContent = t; m.className = "sch-pz-msg " + cls; } };
   function tryPuzzle(p, from, to, promo) {
@@ -282,12 +314,21 @@ export function mount(el, ctx) {
       pz.board.set({ ...base, fen: c.fen(), last: { from, to }, interactive: false }, { from, to });
       const mo = R.motifs(p.fen, u);
       msg(`Richtig! ${R.DE(mv.san)}${mo.length ? " – " + mo[0].text : ""}.`, "ok");
-      if (!p.solved) {
-        const puzzles = (st.puzzles || []).map(x => x.id === p.id ? { ...x, solved: true } : x), patch = { puzzles };
-        if (st.puzzleDay?.id === p.id && st.puzzleDay.date === today()) patch.puzzleDay = { ...st.puzzleDay, solved: true };
+      if (pz.counted !== p.id) {
+        pz.counted = p.id;
+        const d = today(), puzzles = (st.puzzles || []).map(x => x.id === p.id ? { ...x, solved: true } : x), patch = { puzzles };
+        const isDaily = st.puzzleDay?.id === p.id && st.puzzleDay.date === d;
+        let streak = st.streak, extra = "";
+        if (isDaily && !st.puzzleDay.solved) { patch.puzzleDay = { ...st.puzzleDay, solved: true }; streak = streakSolvedDaily(streak, d); extra = ` 🔥 Serie: ${streak.cur} ${streak.cur === 1 ? "Tag" : "Tage"}.`; }
+        const r = streakSolvedAny(streak, d); streak = r.s;
+        if (r.restored) extra = ` 🔥 Serie gerettet: ${streak.cur} Tage!`;
+        else if (streak.rescue) extra += ` Serie retten: ${streak.rescue.got} von ${streak.rescue.need}.`;
+        patch.streak = streak;
         setState(patch); merge("settings", "schachState", patch).catch(() => {});
+        if (extra) msg(q("#z-msg").textContent + extra, "ok");
         const n = puzzles.filter(x => x.solved).length, cnt = q("#z-count");
-        if (cnt) cnt.textContent = `${n} von ${puzzles.length} gelöst${patch.puzzleDay ? " · Puzzle des Tages erledigt ✓" : ""}`;
+        if (cnt) cnt.textContent = `${n} von ${puzzles.length} gelöst${patch.puzzleDay || st.puzzleDay?.solved ? " · Puzzle des Tages erledigt ✓" : ""}`;
+        const sk = box2().querySelector(".sch-sk"); if (sk) sk.outerHTML = streakHtml(streakView(streak, d));
       }
     } else {
       if (cfg.sound) playSound("move");
@@ -392,9 +433,11 @@ export function mount(el, ctx) {
     }));
     stops.push(watchDoc("settings", "schachState", d => {
       st = d || {};
+      if (st.streak) { const s2 = settleStreak(st.streak, today()); if (!sameStreak(s2, st.streak)) { st.streak = s2; merge("settings", "schachState", { streak: s2 }).catch(() => {}); } }
       if (firstState) { firstState = false; queueAuto(); }
       if (view === "partien") drawList();
       if (view === "statistik") drawStats();
+      if (view === "ueben" && !q("#z-board")) drawPractice();
     }));
   }).catch(e => { q("#v-partien").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 
@@ -412,7 +455,8 @@ export const widgets = {
       const lastHtml = last
         ? `<div class="sch-w-row"><span class="sch-res ${esc(last.res || "draw")}">${(RES[last.res] || RES.draw)[1]}</span><span class="sch-w-main"><b>Letzte Partie gegen ${esc(last.opp || "?")}</b><small>Genauigkeit ${pct(last.acc)}${last.worst ? ` · größter Fehler ${esc(last.worst.san)}` : ""}</small></span></div>`
         : `<p class="muted" style="margin:0">Noch keine Partie ausgewertet.</p>`;
-      el.innerHTML = `${lastHtml}<div class="sch-w-btns">${last ? `<button type="button" class="btn small" data-open="game">Analyse öffnen</button>` : `<button type="button" class="btn small" data-open="list">Zu den Partien</button>`}${daily.id ? `<button type="button" class="btn small" data-open="puzzle">${solved ? "Puzzle des Tages ✓" : "Puzzle des Tages"}</button>` : ""}</div>`;
+      const sv = streakView(st?.streak, d), skHtml = (st?.puzzles || []).length ? streakHtml(sv, true) : "";
+      el.innerHTML = `${skHtml}${lastHtml}<div class="sch-w-btns">${last ? `<button type="button" class="btn small" data-open="game">Analyse öffnen</button>` : `<button type="button" class="btn small" data-open="list">Zu den Partien</button>`}${daily.id ? `<button type="button" class="btn small" data-open="puzzle">${solved ? "Puzzle des Tages ✓" : "Puzzle des Tages"}</button>` : ""}</div>`;
       el.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
         const w = b.dataset.open;
         if (w === "game") sessionStorage.setItem("schach-open", "game:" + last.id);
