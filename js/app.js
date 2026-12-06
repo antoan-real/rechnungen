@@ -17,6 +17,9 @@ if (!document.getElementById("palette-css")) applyPalette();
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
 
 const view = $("#view");
+// Kopfleiste: Linie und Milchglas erst, wenn Inhalt darunter durchscrollt
+const markScrolled = () => document.querySelector(".navtop")?.classList.toggle("scrolled", window.scrollY > 4);
+window.addEventListener("scroll", markScrolled, { passive: true });
 let user = null, cleanup = null, routeToken = 0, stopSettings = null, stopReminders = null, stopNav = null;
 
 const ctx = {

@@ -91,7 +91,9 @@ h3 { font-size: calc(17px * var(--fs)); font-weight: 600 }
 /* Obere Leiste am Handy: bleibt beim Scrollen stehen, Inhalt läuft sichtbar darunter durch (wie iOS) */
 .navtop { position: sticky; top: 0; z-index: 40; max-width: none; margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-height: 50px;
   padding: calc(env(safe-area-inset-top, 0px) + 4px) max(var(--gutter), env(safe-area-inset-right, 0px)) 4px max(var(--gutter), env(safe-area-inset-left, 0px));
-  background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px) }
+  background: var(--bg); transition: box-shadow .2s, background-color .2s }
+/* Erst beim Scrollen: Milchglas und feine Linie (wie iOS); oben keine Kante über dem Titel */
+.navtop.scrolled { background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 var(--hair) 0 var(--line) }
 :root { --navtop-h: calc(env(safe-area-inset-top, 0px) + 50px) }
 .navtop .round-btn { width: 40px; height: 40px; background: var(--surface); color: var(--accent); box-shadow: 0 0 0 var(--hair) var(--line), 0 1px 3px rgba(0, 0, 0, .08) }
 .round-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--accent); display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; position: relative }
@@ -121,7 +123,7 @@ h3 { font-size: calc(17px * var(--fs)); font-weight: 600 }
 @media (min-width: 900px) { .view { padding-bottom: 48px; padding-left: 28px; padding-right: 28px } .navtop { padding-left: 28px; padding-right: 28px } }
 /* Umbrüche innerhalb der Ansicht richten sich nach ihrer Breite (@container), damit sie der Anzeigegröße folgen */
 .view, .overlay { container-type: inline-size }
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 20px }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 20px }
 .page-head p { margin: 4px 0 0; color: var(--muted); font-size: calc(15px * var(--fs)) }
 .page-date { display: block; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; margin-bottom: 2px }
 
