@@ -28,7 +28,9 @@ const DEFAULT_PLACE = { heute: "bar", tagebuch: "bar", karten: "bar", meckern: "
 const sectionTitle = id => SECTIONS.find(x => x[0] === id)?.[1] || id;
 export function sectionLayout(cfg) {
   const ids = SECTIONS.map(x => x[0]), saved = (cfg?.tabs?.order || []).filter(id => ids.includes(id));
-  const order = [...saved, ...ids.filter(id => !saved.includes(id))];
+  // Neue Abschnitte (noch nicht in der gespeicherten Reihenfolge) an ihrer Standardstelle einfügen, nicht ganz hinten
+  const order = saved.slice();
+  ids.forEach((id, i) => { if (order.includes(id)) return; const prev = ids.slice(0, i).reverse().find(p => order.includes(p)); order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, id); });
   const place = Object.fromEntries(ids.map(id => [id, cfg?.tabs?.place?.[id] || DEFAULT_PLACE[id]]));
   if (cfg?.wheelEnabled === false) place.lebensrad = "off";
   if (cfg?.weeksEnabled === false) place.wochen = "off";
