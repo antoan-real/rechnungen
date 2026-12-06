@@ -87,3 +87,24 @@
 .sec-list li { flex-wrap: wrap; row-gap: 6px }
 .sec-list .name { flex: 1 1 140px; font-weight: 500 }
 .sec-list .seg button { padding: 6px 12px; min-height: 34px; font-size: calc(13px * var(--fs)) }
+
+/* Tagebuch */
+.db-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px }
+.db-head time { font-weight: 600; color: var(--muted); font-size: calc(15px * var(--fs)) }
+.db-head span { display: flex; gap: 2px }
+.db-new { display: flex; flex-direction: column; gap: 10px }
+.db-ta { min-height: 120px; resize: none; font-size: calc(17px * var(--fs)); line-height: 1.55 }
+.db-live { margin: -4px 0 0; min-height: 1.2em; color: var(--muted); font-style: italic; font-size: calc(15px * var(--fs)) }
+.db-live:empty { display: none }
+.db-actions { align-items: center; flex-wrap: nowrap; gap: 10px }
+.db-hint { margin: -2px 0 0 }
+.db-mic { width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--rf-accent, var(--accent)); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none }
+.db-mic.on { background: var(--danger) }
+@media (prefers-reduced-motion: no-preference) { .db-mic.on { animation: db-pulse 1.4s ease-out infinite } @keyframes db-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 45%, transparent) } 100% { box-shadow: 0 0 0 16px transparent } } }
+.db-entry { display: flex; flex-direction: column; gap: 10px }
+.db-text { font-size: calc(17px * var(--fs)) }
+.db-sum { background: color-mix(in srgb, var(--rf-accent, var(--accent)) 8%, var(--surface)); border-radius: var(--radius-s, 10px); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px }
+.db-sum small { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: calc(12px * var(--fs)) }
+.db-sum ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.5 }
+.db-month { margin-top: 10px }
+.db-entry .linkbtn { align-self: flex-start }

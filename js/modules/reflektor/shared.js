@@ -20,7 +20,7 @@ export const cardId = n => "card-" + String(n).padStart(2, "0");
 
 /** Alle Daten des Lebensreflektors live; legt beim ersten Mal die 30 Startkarten an. */
 export function openStore(onChange) {
-  const st = { cards: null, journal: null, complaints: null, people: null, reflections: null, wheel: null, cfg: null };
+  const st = { cards: null, diary: null, journal: null, complaints: null, people: null, reflections: null, wheel: null, cfg: null };
   let seeding = false, cfgConfirmed = false;
   const emit = () => { if (Object.values(st).every(v => v !== null)) onChange(st); };
   const seed = () => {
@@ -44,6 +44,7 @@ export function openStore(onChange) {
   };
   const stops = [
     watchCollection("cards", l => { st.cards = l.sort((a, b) => String(a.id).localeCompare(String(b.id))); seed(); emit(); }),
+    watchCollection("diary", l => { st.diary = l.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))); emit(); }),
     watchCollection("journal", l => { st.journal = Object.fromEntries(l.map(d => [d.id, d])); emit(); }),
     watchCollection("complaints", l => { st.complaints = l.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))); emit(); }),
     watchCollection("people", l => { st.people = l.sort((a, b) => String(a.name).localeCompare(String(b.name), "de")); emit(); }),
