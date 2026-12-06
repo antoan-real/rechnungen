@@ -22,10 +22,11 @@
   // Theme vor dem ersten Zeichnen setzen, damit nichts aufblitzt
   try {
     const th = localStorage.getItem("db-theme");
-    if (th === "light" || th === "dark") {
-      document.documentElement.dataset.theme = th;
-      document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.content = th === "dark" ? "#000000" : "#F2F2F7");
-    }
+    // Farbdesign (Standard Ozean); beim ersten Start ohne gespeichertes Design kommt es aus den Einstellungen nach
+    const pcss = localStorage.getItem("db-palette-css"), pbg = JSON.parse(localStorage.getItem("db-palette-bg") || '{"light":"#EEF5FA","dark":"#0B1620"}');
+    if (pcss) { const st = document.createElement("style"); st.id = "palette-css"; st.textContent = pcss; document.head.appendChild(st); }
+    if (th === "light" || th === "dark") document.documentElement.dataset.theme = th;
+    document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.content = th ? pbg[th] : pbg[m.media.includes("dark") ? "dark" : "light"]);
     // Anzeigegröße und Schriftgröße gelten pro Gerät
     const z = parseFloat(localStorage.getItem("db-zoom")), f = parseFloat(localStorage.getItem("db-fs"));
     if (z > 0 && z !== 1) document.documentElement.style.zoom = z;

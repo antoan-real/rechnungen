@@ -117,6 +117,12 @@ Dateinamen berechnet `audio-keys.js` (gleich in App und Workflow).
 mit der Restzeit bis Mitternacht – in der App als Countdown oben, bei geschlossener App per Push (auch auf dem Sperrbildschirm;
 die neue Warnung ersetzt die vorige). Dazu optional eine tägliche Tagesziel-Erinnerung.
 
+## Farbdesigns
+
+In den Einstellungen unter „Farben“ stehen zehn Farbdesigns, jeweils mit heller und dunkler Variante (Standard: Ozean,
+Nummer 10 „Klassisch“ ist das ursprüngliche Schwarz-Weiß). Es ändern sich nur Farben, kein Aufbau. Definiert in
+`js/core/palettes.js`, gespeichert in `settings/app.palette`.
+
 ## Tagebuch
 
 Eigener Bereich. Freie Einträge ohne Titel, nur mit Datum und Uhrzeit, neueste oben; über dem neuesten Eintrag öffnet

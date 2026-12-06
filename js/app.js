@@ -7,6 +7,10 @@ import { $, esc, toast, openSheet, confirmBox } from "./core/ui.js";
 import { moduleById } from "./modules/registry.js";
 import { startReminders } from "./core/reminders.js";
 import { refreshPush } from "./core/push.js";
+import { applyPalette } from "./core/palettes.js";
+
+// Erster Start ohne gemerktes Farbdesign: gleich das Standarddesign zeigen (auch auf der Anmeldeseite)
+if (!document.getElementById("palette-css")) applyPalette();
 
 // Kein Zoomen wie in einer normalen App: Safari auf dem iPhone ignoriert user-scalable=no, daher die Gesten abfangen
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
