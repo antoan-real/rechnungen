@@ -2,7 +2,7 @@
 import { esc, toast } from "../../core/ui.js";
 import { watchCollection, watchDoc, put, merge } from "../../core/data.js";
 import { parseDay, addDays } from "../../core/dates.js";
-import { STARTER_CARDS } from "./cards-data.js";
+import { STARTER_CARDS, CARDS_VERSION, PREVIOUS_TITLES } from "./cards-data.js";
 import { todaysCard } from "../reflect-core.js";
 
 export const fail = e => toast("Speichern fehlgeschlagen: " + (e.code || e.message), { error: true });
@@ -24,12 +24,23 @@ export function openStore(onChange) {
   let seeding = false, cfgConfirmed = false;
   const emit = () => { if (Object.values(st).every(v => v !== null)) onChange(st); };
   const seed = () => {
-    if (seeding || !cfgConfirmed || st.cards === null || st.cfg.cardsSeeded) return;
+    if (seeding || !cfgConfirmed || st.cards === null) return;
+    if (st.cfg.cardsSeeded) { upgrade(); return; }
     seeding = true;
     const have = new Set(st.cards.map(c => c.id)), now = new Date().toISOString();
     Promise.all(STARTER_CARDS.filter(c => !have.has(cardId(c.n))).map(c =>
       put("cards", cardId(c.n), { title: c.title, text: c.text, category: c.category, source: "", favorite: false, notes: [], starter: c.n, createdAt: now })))
-      .then(() => merge("settings", "reflect", { cardsSeeded: true })).catch(fail);
+      .then(() => merge("settings", "reflect", { cardsSeeded: true, cardsVersion: CARDS_VERSION })).catch(fail);
+  };
+  // Neue Fassung der Startkarten: nur Karten ersetzen, deren Titel der Nutzer nicht geändert hat; Notizen und Favorit bleiben
+  let upgrading = false;
+  const upgrade = () => {
+    if (upgrading || (st.cfg.cardsVersion || 1) >= CARDS_VERSION) return;
+    upgrading = true;
+    const byN = new Map(STARTER_CARDS.map(c => [c.n, c]));
+    Promise.all(st.cards.filter(c => c.starter && byN.has(c.starter) && c.title === PREVIOUS_TITLES[c.starter])
+      .map(c => { const n = byN.get(c.starter); return merge("cards", c.id, { title: n.title, text: n.text }); }))
+      .then(() => merge("settings", "reflect", { cardsVersion: CARDS_VERSION })).catch(fail);
   };
   const stops = [
     watchCollection("cards", l => { st.cards = l.sort((a, b) => String(a.id).localeCompare(String(b.id))); seed(); emit(); }),
