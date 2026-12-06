@@ -51,6 +51,10 @@
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 html { -webkit-text-size-adjust: 100% }
+/* kein Heranzoomen per Doppeltippen (Zwei-Finger-Zoom bleibt möglich) */
+html { touch-action: manipulation }
+/* iPhone zoomt beim Antippen von Eingabefeldern mit Schrift unter 16 px automatisch heran */
+@supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em) } }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: calc(17px * var(--fs)); line-height: 1.35; letter-spacing: -.01em; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit }
 a { color: var(--accent); text-decoration: none }
@@ -84,9 +88,12 @@ h3 { font-size: calc(17px * var(--fs)); font-weight: 600 }
 .tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .tabbar a[aria-current="page"] { color: var(--accent) }
 .main { min-width: 0 }
-.navtop { max-width: 900px; margin: 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-height: 44px;
-  padding: calc(env(safe-area-inset-top, 0px) + 6px) max(var(--gutter), env(safe-area-inset-right, 0px)) 0 max(var(--gutter), env(safe-area-inset-left, 0px)) }
-.main.wide .navtop { max-width: 1240px }
+/* Obere Leiste am Handy: bleibt beim Scrollen stehen, Inhalt läuft sichtbar darunter durch (wie iOS) */
+.navtop { position: sticky; top: 0; z-index: 40; max-width: none; margin: 0; display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-height: 50px;
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) max(var(--gutter), env(safe-area-inset-right, 0px)) 4px max(var(--gutter), env(safe-area-inset-left, 0px));
+  background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px) }
+:root { --navtop-h: calc(env(safe-area-inset-top, 0px) + 50px) }
+.navtop .round-btn { width: 40px; height: 40px; background: var(--surface); color: var(--accent); box-shadow: 0 0 0 var(--hair) var(--line), 0 1px 3px rgba(0, 0, 0, .08) }
 .round-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--accent); display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; position: relative }
 .round-btn::before { content: ""; position: absolute; inset: -4px }  /* Tippfläche 44 × 44 */
 .ico { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: #fff; flex: none; background: var(--c-gray) }
@@ -103,6 +110,7 @@ h3 { font-size: calc(17px * var(--fs)); font-weight: 600 }
   .sidebar .sb-sep { height: var(--hair); background: var(--line); margin: 10px 10px }
   .sidebar .sb-foot { margin-top: auto; padding-top: 10px }
   .navtop .round-btn.theme { display: none }
+  :root { --navtop-h: 0px }
 }
 .soon { font-size: calc(12px * var(--fs)); color: var(--muted); white-space: nowrap }
 
@@ -206,7 +214,8 @@ textarea.input { resize: vertical }
 
 /* Dialog: unten als Sheet am Handy, mittig am Desktop */
 .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, .4); display: flex; align-items: flex-end; justify-content: center }
-.dlg { background: var(--bg); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 12px 12px 0 0; padding: 18px max(var(--gutter), env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px }
+.dlg { background: var(--bg); width: 100%; max-width: 560px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border-radius: 12px 12px 0 0; padding: 18px max(var(--gutter), env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px }
+.dlg > * { flex-shrink: 0 }  /* sonst werden lange Listen gequetscht statt gescrollt */
 .dlg .input { background: var(--surface) }
 .dlg .card { background: var(--surface) }
 .dlg .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px }

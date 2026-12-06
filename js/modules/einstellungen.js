@@ -3,6 +3,7 @@ import { $, $$, esc } from "../core/ui.js";
 import { navLayout, dashboardLayout, applyTheme, getView, applyView, ZOOM, FONT } from "../core/settings.js";
 import { icon, moduleIcon } from "../core/icons.js";
 import { moduleById, BAR_MAX } from "./registry.js";
+import { editBar } from "./mehr.js";
 import { auth, sendPasswordResetEmail } from "../firebase.js";
 import { pushConfigured, pushSupported, pushOnHere, enablePush, disablePush } from "../core/push.js";
 
@@ -43,6 +44,7 @@ export function mount(el, ctx) {
 
       <section class="grp">
         <h2 class="sec-h">Tab-Leiste</h2><div class="card stack"><div><p class="note">Am Handy stehen bis zu 4 eingeschaltete Bereiche unten in der Tab-Leiste, alle anderen unter „Mehr“. Am Computer zeigt die Seitenleiste alle Bereiche in dieser Reihenfolge.</p></div>
+        <button type="button" class="btn block" id="st-bar">${icon("grip", { size: 18 })} Leiste unten anpassen</button>
         <ul class="sortlist" id="st-nav"></ul>
       </div></section>
 
@@ -111,6 +113,7 @@ export function mount(el, ctx) {
       </li>`;
     }).join("");
   }
+  $("#st-bar", el).onclick = () => editBar(ctx);
   $("#st-nav", el).addEventListener("click", e => {
     const b = e.target.closest("button[data-mv]"); if (!b) return;
     const { order, bar } = navLayout(ctx.settings());
