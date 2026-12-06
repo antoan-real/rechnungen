@@ -1,10 +1,7 @@
 // Lebensreflektor: gemeinsame Logik für App und scripts/send-reminders.js.
 // Datenmodell (users/{uid}/…):
-//   diary/{id}           { text, createdAt, updatedAt, summary: { sentences, keywords } | null }  (Tagebuch)
 //   cards/{id}           { title, text, category, source, favorite, notes: [{ id, date, text }], starter, createdAt }
 //   journal/{YYYY-MM-DD} { date, gratitude: [3 Texte], moment, mood (1–5), updatedAt }   – täglicher Check-in
-//   complaints/{id}      { date, text, question, cardId, reframe, createdAt }               – Meckern umdrehen
-//   people/{id}          { name, relation, entries: [{ id, type, text, date }], createdAt }  – Menschen
 //   reflections/week-YYYY-Www { type: "week", period, date, answers: [{ q, a }] }          – Rauszoomen
 //   wheel/{YYYY-MM}      { month, scores: { areaId: 1–10 }, note }                          – Lebensrad
 //   settings/reflect     { questions: { week }, areas: [{ id, name }], reminders, moodEnabled, wheelEnabled,

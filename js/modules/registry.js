@@ -7,6 +7,7 @@ export const MODULES = [
   { id: "training", title: "Training", icon: "dumbbell", color: "orange", load: () => import("./training.js") },
   { id: "uni", title: "Uni", icon: "graduation-cap", color: "blue", wide: true, load: () => import("./uni.js") },
   { id: "rezepte", title: "Rezepte", icon: "utensils", color: "yellow", wide: true, load: () => import("./rezepte.js") },
+  { id: "tagebuch", title: "Tagebuch", icon: "book", color: "brown", load: () => import("./tagebuch/index.js") },
   { id: "reflektor", title: "Lebensreflektor", icon: "sparkles", color: "purple", load: () => import("./reflektor/index.js") },
   { id: "news", title: "News", icon: "newspaper", color: "pink", load: () => import("./news.js") },
   { id: "schach", title: "Schach", icon: "crown", color: "chess", wide: true, load: () => import("./schach/index.js") },
