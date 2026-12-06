@@ -8,6 +8,10 @@ import { moduleById } from "./modules/registry.js";
 import { startReminders } from "./core/reminders.js";
 import { refreshPush } from "./core/push.js";
 
+// Kein Zoomen wie in einer normalen App: Safari auf dem iPhone ignoriert user-scalable=no, daher die Gesten abfangen
+["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+
 const view = $("#view");
 let user = null, cleanup = null, routeToken = 0, stopSettings = null, stopReminders = null, stopNav = null;
 

@@ -52,7 +52,7 @@
 [hidden] { display: none !important }
 html { -webkit-text-size-adjust: 100% }
 /* kein Heranzoomen per Doppeltippen (Zwei-Finger-Zoom bleibt möglich) */
-html { touch-action: manipulation }
+html, body { touch-action: pan-x pan-y }  /* kein Zoom per Doppeltippen oder Zwei-Finger-Geste, wie in einer normalen App */
 /* iPhone zoomt beim Antippen von Eingabefeldern mit Schrift unter 16 px automatisch heran */
 @supports (-webkit-touch-callout: none) { input, select, textarea { font-size: max(16px, 1em) } }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: calc(17px * var(--fs)); line-height: 1.35; letter-spacing: -.01em; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased }
