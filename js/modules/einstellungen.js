@@ -4,6 +4,7 @@ import { navLayout, dashboardLayout, applyTheme, getView, applyView, ZOOM, FONT 
 import { icon, moduleIcon } from "../core/icons.js";
 import { moduleById, BAR_MAX } from "./registry.js";
 import { editBar } from "./mehr.js";
+import { PALETTES, DEFAULT_PALETTE, applyPalette } from "../core/palettes.js";
 import { auth, sendPasswordResetEmail } from "../firebase.js";
 import { pushConfigured, pushSupported, pushOnHere, enablePush, disablePush } from "../core/push.js";
 
@@ -15,8 +16,14 @@ export function mount(el, ctx) {
       <section class="grp">
         <h2 class="sec-h">Allgemein</h2><div class="card stack">
         <label class="field"><span>Dein Name</span><input class="input" type="text" id="st-name" autocomplete="given-name"></label>
-        <div class="field"><span>Design</span>
-          <div class="seg full" id="st-theme" role="group" aria-label="Design">
+        <div class="field"><span>Farben</span>
+          <div class="pal-grid" id="st-pal" role="radiogroup" aria-label="Farbdesign">${PALETTES.map((p, i) => `
+            <button type="button" role="radio" class="pal" data-pal="${p.id}" aria-checked="false" title="${esc(p.desc)}">
+              <span class="pal-sw"><i style="background:${p.light.bg}"><b style="background:${p.light.a}"></b><b style="background:${p.light.b}"></b></i><i style="background:${p.dark.bg}"><b style="background:${p.dark.a}"></b><b style="background:${p.dark.b}"></b></i></span>
+              <span class="pal-name">${i + 1} · ${esc(p.name)}</span></button>`).join("")}
+          </div></div>
+        <div class="field"><span>Hell oder Dunkel</span>
+          <div class="seg full" id="st-theme" role="group" aria-label="Hell oder Dunkel">
             <button type="button" data-v="light">Hell</button><button type="button" data-v="dark">Dunkel</button><button type="button" data-v="system">Automatisch</button>
           </div></div>
         <div class="field"><span>Anzeigegröße</span>
@@ -75,6 +82,12 @@ export function mount(el, ctx) {
   $("#st-theme", el).addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
     drawTheme(b.dataset.v); applyTheme(b.dataset.v); ctx.saveSettings({ theme: b.dataset.v });
+  });
+  const drawPal = id => $$("#st-pal .pal", el).forEach(b => b.setAttribute("aria-checked", String(b.dataset.pal === (id || DEFAULT_PALETTE))));
+  drawPal(s.palette);
+  $("#st-pal", el).addEventListener("click", e => {
+    const b = e.target.closest("[data-pal]"); if (!b) return;
+    drawPal(b.dataset.pal); applyPalette(b.dataset.pal); ctx.saveSettings({ palette: b.dataset.pal });
   });
   // Umschalten über die Kopfleiste spiegeln
   const onTheme = () => drawTheme(document.documentElement.dataset.theme || "system");

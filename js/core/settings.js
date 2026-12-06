@@ -1,6 +1,7 @@
 // App-Einstellungen (Navigation, Dashboard, Design, Name) in users/{uid}/settings/app.
 import { watchDoc, merge } from "./data.js";
 import { MODULES, WIDGETS, DEFAULT_BAR, BAR_MAX } from "../modules/registry.js";
+import { applyPalette, paletteById } from "./palettes.js";
 
 let current = null;
 const listeners = new Set();
@@ -10,6 +11,7 @@ export function startSettings() {
     let first = true;
     const stop = watchDoc("settings", "app", data => {
       current = data || {};
+      applyPalette(current.palette);
       applyTheme(current.theme);
       listeners.forEach(fn => fn(current));
       if (first) { first = false; resolve(stop); }
@@ -20,7 +22,8 @@ export const getSettings = () => current || {};
 export function onSettings(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 export const saveSettings = patch => merge("settings", "app", patch);
 
-const THEME_BG = { light: "#F2F2F7", dark: "#000000" };
+/** Hintergrundfarbe der Statusleiste: kommt aus dem gewählten Farbdesign */
+const themeBg = () => { const p = paletteById(current?.palette); return { light: p.light.bg, dark: p.dark.bg }; };
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 /** Tatsächlich sichtbares Design: "light" oder "dark" */
 export const effectiveTheme = () => document.documentElement.dataset.theme || (darkQuery.matches ? "dark" : "light");
@@ -32,7 +35,7 @@ export function applyTheme(theme) {
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   try { if (t) localStorage.setItem("db-theme", t); else localStorage.removeItem("db-theme"); } catch (e) {}
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => {
-    m.content = t ? THEME_BG[t] : THEME_BG[m.media.includes("dark") ? "dark" : "light"];
+    const bg = themeBg(); m.content = t ? bg[t] : bg[m.media.includes("dark") ? "dark" : "light"];
   });
   document.dispatchEvent(new CustomEvent("db-theme"));
 }

@@ -522,3 +522,12 @@ body:has(.overlay) #toast-root { bottom: auto; top: calc(16px + env(safe-area-in
 .bar-preview span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--accent); font-size: calc(10px * var(--fs)) }
 .bar-preview span:last-child { color: #8E8E93 }
 .bar-preview small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+
+/* Farbdesigns (Einstellungen) */
+.pal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px }
+.pal { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: var(--radius-s); border: 2px solid transparent; background: var(--surface-2); cursor: pointer; text-align: left; min-width: 0 }
+.pal[aria-checked="true"] { border-color: var(--accent) }
+.pal-sw { display: grid; grid-template-columns: 1fr 1fr; border-radius: 8px; overflow: hidden; height: 44px; box-shadow: inset 0 0 0 .5px var(--line) }
+.pal-sw i { display: flex; align-items: center; justify-content: center; gap: 4px }
+.pal-sw b { width: 14px; height: 14px; border-radius: 50% }
+.pal-name { font-size: calc(14px * var(--fs)); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
