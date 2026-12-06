@@ -29,7 +29,7 @@ function linkOf(it) {
 const now = Date.now(), items = [], report = [];
 await Promise.all(SOURCES.map(async src => {
   try {
-    const res = await fetch(src.url, { headers: { "User-Agent": "DailyBegleiter/1.0 (+https://antoan-real.github.io/rechnungen/)", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(20000) });
+    const res = await fetch(src.url, { headers: { "User-Agent": "DailyBegleiter/1.0 (+https://antoan-real.github.io/daily/)", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const xml = parser.parse(await res.text());
     const raw = [].concat(xml.rss?.channel?.item || xml.feed?.entry || xml["rdf:RDF"]?.item || []);

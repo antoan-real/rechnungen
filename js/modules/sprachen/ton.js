@@ -3,7 +3,7 @@
 // Quellen: jsDelivr-CDN → GitHub raw → Sprachausgabe des Geräts (nur als Notlösung).
 import { fileFor, narratorFor, clean } from "./audio-keys.js";
 
-const REPO = "antoan-real/rechnungen", BRANCH = "audio-data";
+const REPO = "antoan-real/daily", BRANCH = "audio-data";
 const BASES = [`https://cdn.jsdelivr.net/gh/${REPO}@${BRANCH}/`, `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`];
 let lang = "bg", ctx = null, current = null, el = null, token = 0, goodBase = 0;
 const state = { ok: 0, failed: 0, fallback: 0 };

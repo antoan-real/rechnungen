@@ -1,7 +1,7 @@
 // News: Quellen und Gruppierung ähnlicher Meldungen zu Themen (genutzt von App und scripts/fetch-news.js).
 // Die Feeds holt GitHub Actions alle 30 Minuten (.github/workflows/news.yml) und legt sie als
 // news.json im Branch "news-data" ab. Die App liest sie von raw.githubusercontent.com (erlaubt CORS).
-export const NEWS_URL = "https://raw.githubusercontent.com/antoan-real/rechnungen/news-data/news.json";
+export const NEWS_URL = "https://raw.githubusercontent.com/antoan-real/daily/news-data/news.json";
 
 export const SOURCES = [
   { id: "tagesschau", name: "Tagesschau", url: "https://www.tagesschau.de/index~rss2.xml" },

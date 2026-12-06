@@ -3,7 +3,7 @@
 Persönliche All-in-one-App als PWA: Gewohnheiten, Rechnungen und (nach und nach) Training, Uni, Rezepte,
 Lebensreflektor, News und mehr. Läuft kostenlos auf GitHub Pages, Login und Daten über Firebase (Spark-Tarif).
 
-**Adresse:** https://antoan-real.github.io/rechnungen/
+**Adresse:** https://antoan-real.github.io/daily/
 
 Was in welcher Phase kommt, steht in [ROADMAP.md](ROADMAP.md).
 
