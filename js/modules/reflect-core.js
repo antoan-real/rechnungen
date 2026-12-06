@@ -1,5 +1,6 @@
 // Lebensreflektor: gemeinsame Logik für App und scripts/send-reminders.js.
 // Datenmodell (users/{uid}/…):
+//   diary/{id}           { text, createdAt, updatedAt, summary: { sentences, keywords } | null }  (Tagebuch)
 //   cards/{id}           { title, text, category, source, favorite, notes: [{ id, date, text }], starter, createdAt }
 //   journal/{YYYY-MM-DD} { date, gratitude: [3 Texte], moment, mood (1–5), updatedAt }   – täglicher Check-in
 //   complaints/{id}      { date, text, question, cardId, reframe, createdAt }               – Meckern umdrehen

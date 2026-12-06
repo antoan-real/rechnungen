@@ -9,6 +9,7 @@ import { questionsOf, areasOf, remindersOf, optionsOf, periodKey, reflectionId, 
 import { openStore, pickToday, saveJournal, cardHtml, lookbacks, randomMemory, autoGrow, isTyping, fail, shortDay, monthName } from "./shared.js";
 import { renderCards, renderComplaints, renderPeople, renderZoom, openCard } from "./views.js";
 import { renderWheel, renderWeeks, renderReview } from "./views2.js";
+import { renderDiary } from "./tagebuch.js";
 
 function ensureCss() {
   if (document.getElementById("rf-css")) return;
@@ -21,9 +22,9 @@ const MOODS = [[1, "schwer"], [2, "mäßig"], [3, "okay"], [4, "gut"], [5, "sehr
 const WD_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
 // Abschnitte: in der Leiste, im „Mehr“-Menü oder ausgeblendet; Reihenfolge frei (settings/reflect.tabs).
-const SECTIONS = [["heute", "Heute"], ["karten", "Perspektiv-Karten"], ["meckern", "Meckern umdrehen"], ["menschen", "Menschen"],
+const SECTIONS = [["heute", "Heute"], ["tagebuch", "Tagebuch"], ["karten", "Perspektiv-Karten"], ["meckern", "Meckern umdrehen"], ["menschen", "Menschen"],
   ["rauszoomen", "Rauszoomen"], ["lebensrad", "Lebensrad"], ["wochen", "Leben in Wochen"], ["rueckblick", "Rückblick"]];
-const DEFAULT_PLACE = { heute: "bar", karten: "bar", meckern: "bar", rauszoomen: "bar", menschen: "more", lebensrad: "more", wochen: "more", rueckblick: "more" };
+const DEFAULT_PLACE = { heute: "bar", tagebuch: "bar", karten: "bar", meckern: "bar", rauszoomen: "bar", menschen: "more", lebensrad: "more", wochen: "more", rueckblick: "more" };
 const sectionTitle = id => SECTIONS.find(x => x[0] === id)?.[1] || id;
 export function sectionLayout(cfg) {
   const ids = SECTIONS.map(x => x[0]), saved = (cfg?.tabs?.order || []).filter(id => ids.includes(id));
@@ -38,7 +39,7 @@ export function sectionLayout(cfg) {
 export function mount(el, ctx) {
   ensureCss();
   let tab = sessionStorage.getItem("rf-tab") || "heute", pending = false;
-  const ui = { heute: {}, karten: {}, meckern: {}, menschen: {}, rauszoomen: {}, lebensrad: {}, wochen: {}, rueckblick: {} };
+  const ui = { heute: {}, tagebuch: {}, karten: {}, meckern: {}, menschen: {}, rauszoomen: {}, lebensrad: {}, wochen: {}, rueckblick: {} };
   el.innerHTML = `<div class="rf">
     <div class="page-head"><div><h1>Lebensreflektor</h1><p>Das Gewöhnliche wertschätzen, bevor es fehlt.</p></div>
       <button type="button" class="round-btn" id="rf-settings" aria-label="Einstellungen Lebensreflektor" title="Einstellungen">${icon("settings", { size: 20 })}</button></div>
@@ -54,7 +55,7 @@ export function mount(el, ctx) {
   const store = openStore(() => render());
   const st = store.st;
   const views = {
-    heute: renderToday, karten: renderCards, meckern: renderComplaints, menschen: renderPeople,
+    heute: renderToday, tagebuch: renderDiary, karten: renderCards, meckern: renderComplaints, menschen: renderPeople,
     rauszoomen: renderZoom, lebensrad: renderWheel, wochen: renderWeeks, rueckblick: renderReview
   };
   let cleanup = null;
