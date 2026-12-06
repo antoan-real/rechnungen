@@ -53,8 +53,6 @@ Alles liegt pro Nutzer unter `users/{uid}/…`:
 | `uni/plan` | Studienplan: Module, Prüfungsformen, nächste Prüfungen |
 | `journal/{YYYY-MM-DD}` | täglicher Check-in: 3× Dankbarkeit, Alltagsmoment, Stimmung |
 | `cards/{id}` | Perspektiv-Karten mit Favorit und Notizen („wo ist mir das begegnet“) |
-| `complaints/{id}` | „Meckern umdrehen“: Ärger, Frage, Karte, Umdeutung |
-| `people/{id}` | Menschen mit Geschichten, Sprüchen, Eigenarten |
 | `reflections/{week-2026-W44}` | Rauszoomen (wöchentlich); ältere Monatsrückblicke bleiben erhalten |
 | `wheel/{YYYY-MM}` | Lebensrad: Bewertung der Lebensbereiche pro Monat |
 | `settings/reflect` | Fragenkatalog, Lebensbereiche, Erinnerungen, Optionen, Geburtsdatum, Karte des Tages |
@@ -119,9 +117,10 @@ Dateinamen berechnet `audio-keys.js` (gleich in App und Workflow).
 mit der Restzeit bis Mitternacht – in der App als Countdown oben, bei geschlossener App per Push (auch auf dem Sperrbildschirm;
 die neue Warnung ersetzt die vorige). Dazu optional eine tägliche Tagesziel-Erinnerung.
 
-## Tagebuch (Lebensreflektor)
+## Tagebuch
 
-Freie Einträge ohne Titel, nur mit Datum und Uhrzeit. Über das Mikrofon kann man reinsprechen: Die Spracherkennung des
+Eigener Bereich. Freie Einträge ohne Titel, nur mit Datum und Uhrzeit, neueste oben; über dem neuesten Eintrag öffnet
+ein Tipp auf „Neuer Eintrag …“ das Schreibfeld. Über das Mikrofon kann man reinsprechen: Die Spracherkennung des
 Browsers schreibt live mit (Chrome, Edge, Safari; kostenlos, kein eigener Server). Wo sie fehlt, hilft das Mikrofon der
 Tastatur. Ab etwa 45 Wörtern entsteht beim Speichern eine Kurzfassung ohne KI: Die Sätze mit den häufigsten wichtigen
 Wörtern werden aus dem Text ausgewählt, dazu bis zu fünf Stichworte. Daten: `users/{uid}/diary/{id}`.

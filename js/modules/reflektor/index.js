@@ -7,9 +7,8 @@ import { merge } from "../../core/data.js";
 import { today, addDays, parseDay, weekday, WD_ORDER } from "../../core/dates.js";
 import { questionsOf, areasOf, remindersOf, optionsOf, periodKey, reflectionId, DEFAULT_QUESTIONS, DEFAULT_AREAS } from "../reflect-core.js";
 import { openStore, pickToday, saveJournal, cardHtml, lookbacks, randomMemory, autoGrow, isTyping, fail, shortDay, monthName } from "./shared.js";
-import { renderCards, renderComplaints, renderPeople, renderZoom, openCard } from "./views.js";
-import { renderWheel, renderWeeks, renderReview } from "./views2.js";
-import { renderDiary } from "./tagebuch.js";
+import { renderCards, renderZoom, openCard } from "./views.js";
+import { renderWheel, renderWeeks } from "./views2.js";
 
 function ensureCss() {
   if (document.getElementById("rf-css")) return;
@@ -22,9 +21,8 @@ const MOODS = [[1, "schwer"], [2, "mäßig"], [3, "okay"], [4, "gut"], [5, "sehr
 const WD_LONG = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
 // Abschnitte: in der Leiste, im „Mehr“-Menü oder ausgeblendet; Reihenfolge frei (settings/reflect.tabs).
-const SECTIONS = [["heute", "Heute"], ["tagebuch", "Tagebuch"], ["karten", "Perspektiv-Karten"], ["meckern", "Meckern umdrehen"], ["menschen", "Menschen"],
-  ["rauszoomen", "Rauszoomen"], ["lebensrad", "Lebensrad"], ["wochen", "Leben in Wochen"], ["rueckblick", "Rückblick"]];
-const DEFAULT_PLACE = { heute: "bar", tagebuch: "bar", karten: "bar", meckern: "bar", rauszoomen: "bar", menschen: "more", lebensrad: "more", wochen: "more", rueckblick: "more" };
+const SECTIONS = [["heute", "Heute"], ["karten", "Perspektiv-Karten"], ["rauszoomen", "Rauszoomen"], ["lebensrad", "Lebensrad"], ["wochen", "Leben in Wochen"]];
+const DEFAULT_PLACE = { heute: "bar", karten: "bar", rauszoomen: "bar", lebensrad: "more", wochen: "more" };
 const sectionTitle = id => SECTIONS.find(x => x[0] === id)?.[1] || id;
 export function sectionLayout(cfg) {
   const ids = SECTIONS.map(x => x[0]), saved = (cfg?.tabs?.order || []).filter(id => ids.includes(id));
@@ -40,8 +38,10 @@ export function sectionLayout(cfg) {
 
 export function mount(el, ctx) {
   ensureCss();
-  let tab = sessionStorage.getItem("rf-tab") || "heute", pending = false;
-  const ui = { heute: {}, tagebuch: {}, karten: {}, meckern: {}, menschen: {}, rauszoomen: {}, lebensrad: {}, wochen: {}, rueckblick: {} };
+  let tab = sessionStorage.getItem("rf-tab") || "heute";
+  let pending = false;
+  if (!SECTIONS.some(x => x[0] === tab)) tab = "heute";
+  const ui = { heute: {}, karten: {}, rauszoomen: {}, lebensrad: {}, wochen: {} };
   el.innerHTML = `<div class="rf">
     <div class="page-head"><div><h1>Lebensreflektor</h1><p>Das Gewöhnliche wertschätzen, bevor es fehlt.</p></div>
       <button type="button" class="round-btn" id="rf-settings" aria-label="Einstellungen Lebensreflektor" title="Einstellungen">${icon("settings", { size: 20 })}</button></div>
@@ -57,8 +57,7 @@ export function mount(el, ctx) {
   const store = openStore(() => render());
   const st = store.st;
   const views = {
-    heute: renderToday, tagebuch: renderDiary, karten: renderCards, meckern: renderComplaints, menschen: renderPeople,
-    rauszoomen: renderZoom, lebensrad: renderWheel, wochen: renderWeeks, rueckblick: renderReview
+    heute: renderToday, karten: renderCards, rauszoomen: renderZoom, lebensrad: renderWheel, wochen: renderWeeks
   };
   let cleanup = null;
 
@@ -73,7 +72,8 @@ export function mount(el, ctx) {
     $("#rf-more-btn", el).innerHTML = `${inMore ? esc(sectionTitle(tab)) : "Mehr"} ${icon("chevron-down", { size: 16 })}`;
     $("#rf-more-btn", el).classList.toggle("active", inMore);
     $("#rf-more-menu", el).innerHTML = lay.more.map(id => `<button type="button" role="menuitem" data-t="${id}" ${id === tab ? 'aria-current="true"' : ""}>${esc(sectionTitle(id))}</button>`).join("")
-      + `${lay.more.length ? "<hr>" : ""}<button type="button" role="menuitem" data-cfg>Abschnitte anpassen</button>`;
+;
+    $("#rf-more", el).hidden = !lay.more.length;
     if (cleanup) { cleanup(); cleanup = null; }
     body.onclick = body.oninput = body.onchange = body.onkeydown = null;
     cleanup = views[tab](body, st, ctx, ui[tab], { go, rerender: () => render(true) }) || null;
@@ -87,7 +87,6 @@ export function mount(el, ctx) {
     const b = e.target.closest("button"); if (!b) return;
     closeMenu();
     if (b.dataset.t) go(b.dataset.t);
-    if (b.hasAttribute("data-cfg") && st.cfg) openSettings(st, ctx, { sections: true });
   };
   const onDocClick = e => { if (!e.target.closest("#rf-more")) closeMenu(); };
   const onKey = e => { if (e.key === "Escape" && !menu.hidden) { closeMenu(); mbtn.focus(); } };
