@@ -7,7 +7,10 @@ import { dueReflect, periodKey, reflectionId, remindersOf, todaysCard } from "..
 import { dueChess } from "../js/modules/schach-core.js";
 import { dueLang } from "../js/modules/sprachen-core.js";
 
-const CATCH_UP_MINUTES = 120; // ältere, verpasste Erinnerungen werden nicht mehr verschickt
+// GitHub startet den Lauf oft nur alle paar Stunden. Deshalb wird alles Verpasste vom selben Tag nachgeholt
+// (lieber etwas später als gar nicht); jede Erinnerung geht pro Tag trotzdem nur einmal raus.
+const CATCH_UP_MINUTES = 24 * 60;
+const TEST = process.env.TEST_PUSH === "1";
 
 // Zusammenfassung als Hinweis am GitHub-Lauf (sichtbar in der Übersicht des Laufs)
 const notice = (level, msg) => console.log(process.env.GITHUB_ACTIONS ? `::${level} title=Erinnerungen::${msg}` : msg);
@@ -40,6 +43,24 @@ for (const d of tokenDocs.docs) {
   byUser.get(uid).push(d);
 }
 console.log(`${byUser.size} Nutzer mit Push-Geräten`);
+const short = uid => uid.slice(0, 4) + "…";
+const device = ua => /iPhone|iPad/.test(ua) ? "iPhone/iPad" : /Android/.test(ua) ? "Android" : /Macintosh/.test(ua) ? "Mac" : /Windows/.test(ua) ? "Windows" : "anderes Gerät";
+for (const [uid, tokens] of byUser) for (const t of tokens)
+  console.log(`Nutzer ${short(uid)}: ${device(t.get("ua") || "")}, angemeldet ${String(t.get("updatedAt") || "?").slice(0, 16)}`);
+
+// Testmodus (Actions → „Erinnerungen senden“ → Run workflow → Test): schickt jedem Gerät sofort eine Probe-Nachricht
+if (TEST) {
+  for (const [uid, tokens] of byUser) {
+    const res = await admin.messaging().sendEachForMulticast({
+      tokens: tokens.map(t => t.get("token")),
+      data: { title: "Test vom Daily Begleiter", body: "Wenn du das liest, kommen Erinnerungen bei dir an.", tag: `test-${Date.now()}`, url: "./#sprachen" },
+      webpush: { headers: { Urgency: "high", TTL: "3600" } }
+    });
+    res.responses.forEach((r, i) => console.log(`Test an ${short(uid)} (${device(tokens[i].get("ua") || "")}): ${r.success ? "von Google angenommen" : "FEHLER " + r.error?.code + " " + r.error?.message}`));
+  }
+  notice("notice", "Test-Nachrichten verschickt");
+  process.exit(0);
+}
 
 let sentTotal = 0;
 for (const [uid, tokens] of byUser) {
@@ -104,6 +125,7 @@ for (const [uid, tokens] of byUser) {
         if (r.error) console.warn("Fehler beim Senden:", code, r.error.message);
       }));
       if (res.successCount > 0) { delivered.push(...m.keys); sentTotal++; }
+      console.log(`Nutzer ${short(uid)} um ${hhmm}: „${m.title}“ → ${res.successCount} von ${tokens.length} Gerät(en) angenommen`);
     }
     if (delivered.length) await stateRef.set({ date, sent: Object.fromEntries(delivered.map(k => [k, true])) }, { merge: true });
   } catch (e) {

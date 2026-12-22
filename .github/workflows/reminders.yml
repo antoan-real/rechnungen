@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"   # Reserve: GitHub lässt geplante Läufe oft stundenlang aus; zuverlässig wird es über cron-job.org (siehe README)
   workflow_dispatch:          # manuell auslösbar unter Actions → „Erinnerungen senden“ → „Run workflow“
+    inputs:
+      test:
+        description: "Nur eine Test-Nachricht an alle Geräte schicken"
+        type: boolean
+        default: false
 
 concurrency:
   group: reminders
@@ -23,3 +28,4 @@ jobs:
       - run: node scripts/send-reminders.js
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TEST_PUSH: ${{ inputs.test && '1' || '0' }}
