@@ -2,7 +2,7 @@ name: Erinnerungen senden
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # alle 15 Minuten (GitHub startet oft ein paar Minuten später)
+    - cron: "7,22,37,52 * * * *"   # Reserve: GitHub lässt geplante Läufe oft stundenlang aus; zuverlässig wird es über cron-job.org (siehe README)
   workflow_dispatch:          # manuell auslösbar unter Actions → „Erinnerungen senden“ → „Run workflow“
 
 concurrency:
