@@ -370,7 +370,7 @@ export function mount(el, ctx) {
         <div class="cell"><span class="c-main"><span>Töne bei richtig/falsch</span></span>${sw("sounds", c.sounds)}</div>
       </div></section>
       <section class="grp"><h2 class="sec-h">Erinnerung</h2><div class="list">
-        <div class="cell"><span class="c-main"><span>Serien-Warnung</span><small>Erinnert abends mit Restzeit bis Mitternacht, solange du heute noch nicht gelernt hast. Erscheint auch auf dem Sperrbildschirm.</small></span>${sw("warn", c.warn.enabled)}</div>
+        <div class="cell"><span class="c-main"><span>Erinnerungen über den Tag</span><small>Zu diesen Zeiten, solange du heute noch nicht gelernt hast; abends mit Restzeit bis Mitternacht. Erscheinen auch auf dem Sperrbildschirm.</small></span>${sw("warn", c.warn.enabled)}</div>
         <div class="cell sp-warn-times" ${c.warn.enabled ? "" : "hidden"}>${c.warn.times.map((t, i) => `<input class="input" type="time" data-wt="${i}" value="${esc(t)}" aria-label="Warnung ${i + 1}">`).join("")}</div>
         <div class="cell"><span class="c-main"><span>Tägliche Erinnerung</span><small>Einmal am Tag, solange das Tagesziel noch offen ist</small></span>${sw("reminder", c.reminder.enabled)}</div>
         <label class="cell"><span class="c-main"><span>Uhrzeit</span></span><input class="input" type="time" id="sp-time" value="${esc(c.reminder.time)}" style="width:auto"></label>

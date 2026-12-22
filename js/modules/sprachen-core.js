@@ -5,8 +5,13 @@
 // items: Lernstand je Wort/Satz/Buchstabe nach dem Karteikasten-Prinzip (b = Fach 0–6, due = nächste Wiederholung).
 
 export const DEFAULT_CFG = { placed: false, goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" },
-  warn: { enabled: true, times: ["20:00", "22:00", "23:30"] } };
-export const cfgOf = d => ({ ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) }, warn: { ...DEFAULT_CFG.warn, ...(d?.cfg?.warn || {}) } });
+  warn: { enabled: true, times: ["10:00", "14:00", "18:00", "21:30"] } };
+const OLD_WARN = "20:00,22:00,23:30";  // frühere Standardzeiten (nur abends) → auf die neuen, über den Tag verteilten umstellen
+export const cfgOf = d => {
+  const warn = { ...DEFAULT_CFG.warn, ...(d?.cfg?.warn || {}) };
+  if ((warn.times || []).join(",") === OLD_WARN) warn.times = [...DEFAULT_CFG.warn.times];
+  return { ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) }, warn };
+};
 export const progOf = (d, lang) => ({ xp: 0, days: {}, done: {}, items: {}, ...(d?.[lang] || {}) });
 
 // Abstände in Tagen je Fach (Fach 0 = heute noch einmal)
@@ -42,26 +47,26 @@ export function leftText(hhmm) {
   return h ? `${h} Std.${m ? ` ${m} Min.` : ""}` : `${m} Min.`;
 }
 
-/** Fällige Erinnerungen: Tagesziel (einmal) und Serien-Warnungen (mehrmals abends, solange heute nichts gelernt wurde).
+/** Fällige Erinnerungen: über den Tag verteilt (cfg.warn.times), solange heute noch nicht gelernt wurde, abends mit
+ *  Restzeit bis Mitternacht; dazu optional das Tagesziel. Pro Aufruf höchstens eine Nachricht: Verpasstes wird zusammengefasst.
  *  Rückgabe: [{ key, keys, tag, title, body }] – keys werden als verschickt markiert, gleiche tag ersetzt die alte Nachricht. */
 export function dueLang(doc, date, hhmm, sent = {}, catchUp = Infinity) {
   const cfg = cfgOf(doc), p = progOf(doc, "bg"), xp = p.days[date] || 0, streak = streakOf(p.days, date), out = [];
   const r = cfg.reminder;
-  if (r.enabled && r.time && r.time <= hhmm && toMin(hhmm) - toMin(r.time) <= catchUp && !sent["lang-goal"] && xp < cfg.goal) {
-    out.push({ key: "lang-goal", keys: ["lang-goal"], tag: `lang-goal-${date}`, title: "Bulgarisch: Tagesziel",
+  const goalDue = r.enabled && r.time && r.time <= hhmm && toMin(hhmm) - toMin(r.time) <= catchUp && !sent["lang-goal"] && xp < cfg.goal;
+  const due = cfg.warn.enabled && !xp ? [...cfg.warn.times].sort().filter(t => t && t <= hhmm && toMin(hhmm) - toMin(t) <= catchUp && !sent[`lang-warn-${t}`]) : [];
+  if (due.length) {
+    const left = 24 * 60 - toMin(hhmm), evening = toMin(hhmm) >= 19 * 60;
+    const days = `${streak} ${streak === 1 ? "Tag" : "Tagen"}`;
+    out.push({
+      key: `lang-warn-${due[due.length - 1]}`, keys: [...due.map(t => `lang-warn-${t}`), ...(sent["lang-goal"] ? [] : ["lang-goal"])], tag: `lang-day-${date}`,
+      title: streak && left <= 60 ? `Nur noch ${left} Minuten für deine Serie!` : streak && evening ? `Deine ${streak}-Tage-Serie ist in Gefahr` : "Zeit für Bulgarisch",
+      body: streak && evening ? `Noch ${leftText(hhmm)} bis Mitternacht. Eine kurze Lektion rettet deine Serie.`
+        : streak ? `Halte deine Serie von ${days}: eine kurze Lektion reicht.` : "Drei Minuten reichen für eine Lektion."
+    });
+  } else if (goalDue) {
+    out.push({ key: "lang-goal", keys: ["lang-goal"], tag: `lang-day-${date}`, title: "Bulgarisch: Tagesziel",
       body: xp ? `Noch ${cfg.goal - xp} XP bis zu deinem Tagesziel.` : streak ? `Halte deine Serie von ${streak} ${streak === 1 ? "Tag" : "Tagen"}: eine kurze Lektion reicht.` : "Zeit für eine kurze Lektion. Drei Minuten reichen." });
-  }
-  // Serien-Warnung: nur wenn heute noch keine Lektion und eine Serie läuft
-  if (cfg.warn.enabled && !xp && streak > 0) {
-    const due = [...cfg.warn.times].sort().filter(t => t && t <= hhmm && toMin(hhmm) - toMin(t) <= catchUp && !sent[`lang-warn-${t}`]);
-    if (due.length) {
-      const left = 24 * 60 - toMin(hhmm);
-      out.push({
-        key: `lang-warn-${due[due.length - 1]}`, keys: [...due.map(t => `lang-warn-${t}`), ...(sent["lang-goal"] ? [] : ["lang-goal"])], tag: `lang-streak-${date}`,
-        title: left <= 60 ? `Nur noch ${left} Minuten für deine Serie!` : `Deine ${streak}-Tage-Serie ist in Gefahr`,
-        body: `Noch ${leftText(hhmm)} bis Mitternacht. Eine kurze Bulgarisch-Lektion rettet deine Serie.`
-      });
-    }
   }
   return out;
 }
