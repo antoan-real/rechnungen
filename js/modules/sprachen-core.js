@@ -5,11 +5,17 @@
 // items: Lernstand je Wort/Satz/Buchstabe nach dem Karteikasten-Prinzip (b = Fach 0–6, due = nächste Wiederholung).
 
 export const DEFAULT_CFG = { placed: false, goal: 20, translit: true, focus: true, slow: false, sounds: true, reminder: { enabled: false, time: "19:00" },
-  warn: { enabled: true, times: ["10:00", "14:00", "18:00", "21:30"] } };
+  warn: { enabled: false, times: ["10:00", "14:00", "18:00", "21:30"] } };
 const OLD_WARN = "20:00,22:00,23:30";  // frühere Standardzeiten (nur abends) → auf die neuen, über den Tag verteilten umstellen
+export const AUTO_ON_LESSONS = 3;       // ab so vielen abgeschlossenen Lektionen schalten sich die Erinnerungen von selbst ein
+/** Anzahl abgeschlossener Lektionen (Bulgarisch) */
+export const lessonsDone = d => Object.keys(d?.bg?.done || {}).length;
+/** Einstellungen mit Standardwerten. Erinnerungen: warn.choice ist die eigene Wahl (true/false); ohne eigene Wahl
+ *  sind sie aus und gehen nach AUTO_ON_LESSONS Lektionen automatisch an. warn.enabled ist der wirksame Zustand. */
 export const cfgOf = d => {
   const warn = { ...DEFAULT_CFG.warn, ...(d?.cfg?.warn || {}) };
   if ((warn.times || []).join(",") === OLD_WARN) warn.times = [...DEFAULT_CFG.warn.times];
+  warn.enabled = typeof warn.choice === "boolean" ? warn.choice : lessonsDone(d) >= AUTO_ON_LESSONS;
   return { ...DEFAULT_CFG, ...(d?.cfg || {}), reminder: { ...DEFAULT_CFG.reminder, ...(d?.cfg?.reminder || {}) }, warn };
 };
 export const progOf = (d, lang) => ({ xp: 0, days: {}, done: {}, items: {}, ...(d?.[lang] || {}) });
