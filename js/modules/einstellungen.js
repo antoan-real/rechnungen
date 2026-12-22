@@ -7,6 +7,8 @@ import { editBar } from "./mehr.js";
 import { PALETTES, DEFAULT_PALETTE, applyPalette } from "../core/palettes.js";
 import { auth, sendPasswordResetEmail } from "../firebase.js";
 import { pushConfigured, pushSupported, pushOnHere, enablePush, disablePush } from "../core/push.js";
+import { watchDoc, merge } from "../core/data.js";
+import { cfgOf, lessonsDone, AUTO_ON_LESSONS } from "./sprachen-core.js";
 
 export function mount(el, ctx) {
   const s = ctx.settings();
@@ -41,11 +43,13 @@ export function mount(el, ctx) {
         <h2 class="sec-h">Benachrichtigungen</h2><div class="card stack">
         <p class="note" id="nt-state"></p>
         <div class="row"><button type="button" class="btn" id="nt-ask">Benachrichtigungen erlauben</button><button type="button" class="btn" id="nt-test">Test senden</button></div>
-        <p class="note">Erinnerungen stellst du bei jeder Gewohnheit ein.</p>
+        <div class="row" style="justify-content:space-between;flex-wrap:nowrap;border-top:1px solid var(--line);padding-top:12px"><div><b>Sprache lernen</b><p class="note" id="lang-note" style="margin-top:2px"></p></div>
+          <label class="switch"><input type="checkbox" id="lang-on" aria-label="Erinnerungen fürs Sprachenlernen"><span></span></label></div>
+        <p class="note">Erinnerungen für Gewohnheiten stellst du bei jeder Gewohnheit ein.</p>
         <div class="stack" style="border-top:1px solid var(--line);padding-top:12px">
           <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><b>Push auch bei geschlossener App</b><p class="note" id="push-state" style="margin-top:2px"></p></div>
           <label class="switch"><input type="checkbox" id="push-on" aria-label="Push auf diesem Gerät"><span></span></label></div>
-          <p class="note">Ein Dienst prüft etwa alle 15 Minuten, ob Erinnerungen fällig sind. Sie kommen deshalb bis zu ca. 15 Minuten nach der eingestellten Uhrzeit. Jedes Gerät wird einzeln eingeschaltet.</p>
+          <p class="note">Ein Dienst prüft mehrmals am Tag, ob Erinnerungen fällig sind. Sie können deshalb auch etwas später als eingestellt kommen. Jedes Gerät wird einzeln eingeschaltet.</p>
         </div>
       </div></section>
 
@@ -228,5 +232,19 @@ export function mount(el, ctx) {
   drawNav(); drawDash(); drawNotif(); drawPush();
   if (location.hash === "#einstellungen" && sessionStorage.getItem("db-scroll") === "dashboard") { sessionStorage.removeItem("db-scroll"); $("#dashboard", el).scrollIntoView(); }
   const stop = ctx.onSettings(() => { drawNav(); drawDash(); });
-  return () => { stop(); document.removeEventListener("db-theme", onTheme); };
+  // Sprache lernen: Erinnerungen an/aus (gleicher Schalter wie in Sprachen → Profil → Einstellungen)
+  let langDoc = null;
+  const langBox = $("#lang-on", el), langNote = $("#lang-note", el);
+  const stopLang = watchDoc("settings", "sprachen", d => {
+    langDoc = d; const w = cfgOf(d).warn, n = lessonsDone(d);
+    langBox.checked = w.enabled;
+    langNote.textContent = typeof w.choice === "boolean" ? (w.enabled ? "Erinnert über den Tag, solange du heute noch nicht gelernt hast." : "Aus.")
+      : w.enabled ? "Automatisch eingeschaltet, weil du schon gelernt hast." : `Schaltet sich nach ${AUTO_ON_LESSONS} Lektionen von selbst ein (bisher ${n}).`;
+  });
+  langBox.addEventListener("change", () => {
+    const warn = { ...cfgOf(langDoc).warn, choice: langBox.checked };
+    merge("settings", "sprachen", { cfg: { warn } }).then(() => ctx.toast(langBox.checked ? "Sprach-Erinnerungen an." : "Sprach-Erinnerungen aus.")).catch(() => ctx.toast("Speichern hat nicht geklappt."));
+  });
+
+  return () => { stop(); stopLang(); document.removeEventListener("db-theme", onTheme); };
 }
