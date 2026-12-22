@@ -117,6 +117,18 @@ Dateinamen berechnet `audio-keys.js` (gleich in App und Workflow).
 mit der Restzeit bis Mitternacht – in der App als Countdown oben, bei geschlossener App per Push (auch auf dem Sperrbildschirm;
 die neue Warnung ersetzt die vorige). Dazu optional eine tägliche Tagesziel-Erinnerung.
 
+## Erinnerungen zuverlässig auslösen (cron-job.org)
+
+GitHub startet geplante Läufe nur unregelmäßig (teils nur alle paar Stunden). Deshalb stößt der kostenlose Dienst
+cron-job.org den Workflow „Erinnerungen senden“ alle 15 Minuten an:
+
+- URL: `https://api.github.com/repos/antoan-real/rechnungen/actions/workflows/reminders.yml/dispatches`
+- Methode: `POST`, Body: `{"ref":"main"}`
+- Header: `Authorization: Bearer <Token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
+- Token: Fine-grained Personal Access Token, nur dieses Repository, Berechtigung „Actions: Read and write“
+
+Doppelte Läufe sind unproblematisch: Jede Erinnerung wird pro Tag nur einmal verschickt.
+
 ## Farbdesigns
 
 In den Einstellungen unter „Farben“ stehen zehn Farbdesigns, jeweils mit heller und dunkler Variante (Standard: Ozean,
