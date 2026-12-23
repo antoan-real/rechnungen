@@ -2,7 +2,7 @@
 // Hören und Verstehen. Echte Sprachaufnahmen (ton.js), Einstufung beim Start, Einheiten/Abschnitte überspringen,
 // Gespräche mit eingestreuten Fragen. Ansichten: Lernen · Üben · Wörter · Profil (mit Einstellungen). Englisch folgt.
 // Daten: settings/sprachen (siehe ../sprachen-core.js), Inhalte: ./kurs-bg*.js
-import { esc, confirmBox, openSheet } from "../../core/ui.js";
+import { esc, confirmBox, openSheet, scrollRoot } from "../../core/ui.js";
 import { icon } from "../../core/icons.js";
 import { watchDoc, put } from "../../core/data.js";
 import { today } from "../../core/dates.js";
@@ -99,7 +99,7 @@ export function mount(el, ctx) {
 
   function draw() {
     const p = prog(), c = cfg(), d = today();
-    const y = window.scrollY;
+    const y = scrollRoot().scrollTop;
     if (!c.placed) { drawOnboarding(); return; }
     const xpToday = p.days[d] || 0, streak = streakOf(p.days, d), pct = Math.min(100, Math.round(xpToday / c.goal * 100));
     if (tab === "einst") tab = "profil";
@@ -126,7 +126,7 @@ export function mount(el, ctx) {
     else if (tab === "woerter") drawWords(body, p, c);
     else drawProfile(body, p, c, d);
     if (tab === "lernen" && !scrolled) { scrolled = true; requestAnimationFrame(() => el.querySelector(".sp-node.cur")?.scrollIntoView({ block: "center" })); }
-    else window.scrollTo(0, y);
+    else scrollRoot().scrollTo(0, y);
     wirePlay(el);
   }
 

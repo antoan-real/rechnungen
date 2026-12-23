@@ -100,6 +100,15 @@ h3 { font-size: calc(17px * var(--fs)); font-weight: 600 }
 .round-btn::before { content: ""; position: absolute; inset: -4px }  /* Tippfläche 44 × 44 */
 .ico { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: #fff; flex: none; background: var(--c-gray) }
 .ico.sm { width: 28px; height: 28px; border-radius: 6px }
+/* Handy/Tablet: Nicht die Seite scrollt, sondern nur der Inhaltsbereich. Die Leiste unten sitzt fest im Rahmen.
+   Umgeht den iOS-26-Fehler, bei dem fixierte Leisten beim Scrollen (v. a. nach der Tastatur) in die Bildschirmmitte rutschen. */
+@media (max-width: 899.98px) {
+  html:has(#shell:not([hidden])), html:has(#shell:not([hidden])) body { height: 100%; overflow: hidden }
+  #shell:not([hidden]) { position: fixed; inset: 0; display: flex; flex-direction: column; min-height: 0 }
+  #shell > .main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch }
+  #shell > .tabbar { position: relative; flex: none }
+  .view { padding-bottom: 40px }
+}
 @media (min-width: 900px) {
   #shell { display: grid; grid-template-columns: 250px minmax(0, 1fr) }
   .tabbar { display: none }

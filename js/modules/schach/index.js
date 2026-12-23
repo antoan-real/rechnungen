@@ -1,7 +1,7 @@
 // Schach: deine Partien von chess.com und Lichess laden, mit Stockfish 19 auswerten, aus Fehlern lernen.
 // Ansichten: Partien · Analyse · Üben · Statistik · Einstellungen. Alles rechnet auf dem Gerät;
 // gespeichert wird in Firebase (settings/schach, settings/schachState, chessGames/{id}), siehe schach-core.js.
-import { esc, loadScript, toast } from "../../core/ui.js";
+import { esc, loadScript, toast, scrollRoot } from "../../core/ui.js";
 import { watchDoc, put, merge } from "../../core/data.js";
 import { today, isoDay } from "../../core/dates.js";
 import { lineChart } from "../../core/chart.js";
@@ -240,7 +240,7 @@ export function mount(el, ctx) {
     ensureAnalysis();
     setView("analyse");
     analysis.open(meta);
-    window.scrollTo({ top: 0 });
+    scrollRoot().scrollTo({ top: 0 });
   }
 
   /* ----- Auswertung im Hintergrund ----- */
