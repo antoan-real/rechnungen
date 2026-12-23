@@ -207,3 +207,5 @@
 }
 .rb .qcalc input { padding-left: 8px }
 .rb .irow textarea.f-text { min-height: 44px; overflow: hidden; line-height: 1.35; color: var(--ink); field-sizing: content }
+/* Handy: die Leiste unten liegt nicht mehr über dem Inhalt (siehe app.css) */
+@media (max-width: 899.98px) { .rb .toolbar { bottom: 0 } }

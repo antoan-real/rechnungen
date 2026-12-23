@@ -3,7 +3,7 @@ import { auth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEma
 import { setUser, onDataError } from "./core/data.js";
 import { startSettings, getSettings, onSettings, saveSettings, navLayout, applyTheme, effectiveTheme, onSystemTheme } from "./core/settings.js";
 import { icon, moduleIcon } from "./core/icons.js";
-import { $, esc, toast, openSheet, confirmBox } from "./core/ui.js";
+import { $, esc, toast, openSheet, confirmBox, scrollRoot } from "./core/ui.js";
 import { moduleById } from "./modules/registry.js";
 import { startReminders } from "./core/reminders.js";
 import { refreshPush } from "./core/push.js";
@@ -18,8 +18,9 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.sca
 
 const view = $("#view");
 // Kopfleiste: Linie und Milchglas erst, wenn Inhalt darunter durchscrollt
-const markScrolled = () => document.querySelector(".navtop")?.classList.toggle("scrolled", window.scrollY > 4);
+const markScrolled = () => document.querySelector(".navtop")?.classList.toggle("scrolled", scrollRoot().scrollTop > 4);
 window.addEventListener("scroll", markScrolled, { passive: true });
+document.getElementById("main")?.addEventListener("scroll", markScrolled, { passive: true });
 let user = null, cleanup = null, routeToken = 0, stopSettings = null, stopReminders = null, stopNav = null;
 
 const ctx = {
@@ -141,7 +142,7 @@ async function route() {
     view.innerHTML = `<div class="card"><p class="err">Dieser Bereich konnte nicht geladen werden: ${esc(e.message)}</p></div>`;
   }
   view.focus({ preventScroll: true });
-  window.scrollTo(0, 0);
+  scrollRoot().scrollTo(0, 0); markScrolled();
 }
 window.addEventListener("hashchange", route);
 

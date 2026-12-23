@@ -3,6 +3,8 @@ export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 /** Aktuelle Anzeigegröße (CSS zoom am <html>). Mauspositionen sind in Bildschirm-Pixeln, Stile in Seiten-Pixeln. */
 export const uiZoom = () => { const z = parseFloat(getComputedStyle(document.documentElement).zoom); return z > 0 ? z : 1; };
+/** Element, das scrollt: auf dem Handy der Inhaltsbereich #main, am Desktop die Seite */
+export const scrollRoot = () => { const m = document.getElementById("main"); return m && m.scrollHeight > 0 && getComputedStyle(m).overflowY === "auto" ? m : document.scrollingElement; };
 export const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 export function toast(msg, opts = {}) {
