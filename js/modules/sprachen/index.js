@@ -4,7 +4,7 @@
 // Daten: settings/sprachen (siehe ../sprachen-core.js), Inhalte: ./kurs-bg*.js
 import { esc, confirmBox, openSheet, scrollRoot } from "../../core/ui.js";
 import { icon } from "../../core/icons.js";
-import { watchDoc, put } from "../../core/data.js";
+import { watchDoc, put, merge, increment } from "../../core/data.js";
 import { today } from "../../core/dates.js";
 import { cfgOf, progOf, grade, streakOf, plusDays, DEFAULT_CFG } from "../sprachen-core.js";
 import { KURS_BG, SPEAKERS } from "./kurs-bg.js";
@@ -47,6 +47,14 @@ async function save(patch) {
   await put("settings", "sprachen", doc);
 }
 const saveCfg = p => save({ cfg: { ...cfg(), ...p } }).catch(() => {});
+/** Lektion speichern: lokal sofort, in der Cloud nur die Änderungen (XP und Tages-XP als Zähler), damit ein Gerät mit
+ *  älterem Stand keine Lerntage eines anderen Geräts überschreibt. */
+async function saveLesson(day, xp, local, items, changed, extra) {
+  doc = { ...(doc || {}), [LANG]: { ...prog(), ...local }, ...extra, updated: Date.now() };
+  subs.forEach(f => f());
+  const its = Object.fromEntries(changed.filter(id => items[id]).map(id => [id, items[id]]));
+  await merge("settings", "sprachen", { [LANG]: { xp: increment(xp), days: { [day]: increment(xp) }, done: local.done, items: its }, ...extra, updated: Date.now() });
+}
 
 const wordsLearned = p => [...C.items.values()].filter(it => it.kind === "word" && p.items[it.id]?.n > 0).length;
 const unitOf = id => L.unitById(C, id);
@@ -406,6 +414,7 @@ export function mount(el, ctx) {
   function startLesson(l) { run(L.buildLesson(C, l, cfg()), { kind: "lesson", lesson: l, title: lessonTitle(l), color: unitOf(l.unit).color }); }
 
   function run(steps, meta) {
+    meta.startDay = today();  // eine Lektion zählt für den Tag, an dem sie begonnen wurde (auch wenn sie nach Mitternacht endet)
     steps = steps.filter(Boolean);
     if (!steps.length) { ctx.toast("Gerade gibt es dazu nichts zu üben."); return; }
     const isTest = meta.kind === "test" || meta.kind === "placement";
@@ -667,7 +676,7 @@ export function mount(el, ctx) {
       for (const [id, ok] of first) items[id] = grade(items[id], ok, d);
       const cut = plusDays(d, -400);
       const days = Object.fromEntries(Object.entries({ ...p.days, [d]: (p.days[d] || 0) + xp }).filter(([k]) => k >= cut));
-      try { await save({ [LANG]: { xp: p.xp + xp, days, done, items }, ...extra }); } catch (e) { ctx.toast("Speichern fehlgeschlagen. Ist die Verbindung da?", { error: true }); }
+      try { await saveLesson(d, xp, { xp: p.xp + xp, days, done, items }, items, [...first.keys()], extra); } catch (e) { ctx.toast("Speichern fehlgeschlagen. Ist die Verbindung da?", { error: true }); }
       const streak = streakOf(days, d), goalHit = (p.days[d] || 0) < c.goal && days[d] >= c.goal;
       const nl = meta.kind === "lesson" ? L.nextLesson(C, { ...p, done }) : null;
       root.querySelector(".sp-prog i").style.width = "100%";

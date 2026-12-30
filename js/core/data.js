@@ -1,6 +1,8 @@
 // Datenzugriff für alle Module. Alles liegt unter users/{uid}/<sammlung>/<dokument>,
 // die Module geben nur den Namen der Sammlung an.
-import { db, collection, doc, onSnapshot, setDoc, deleteDoc, query, where } from "../firebase.js";
+import { db, collection, doc, onSnapshot, setDoc, deleteDoc, query, where, increment } from "../firebase.js";
+/** Zähler serverseitig erhöhen (sicher, wenn mehrere Geräte gleichzeitig schreiben) – zusammen mit merge() verwenden */
+export { increment };
 
 let uid = null;
 const errorHandlers = new Set();
