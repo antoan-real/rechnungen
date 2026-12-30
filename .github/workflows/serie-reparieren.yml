@@ -1,0 +1,29 @@
+name: Sprachen-Serie reparieren
+
+on:
+  workflow_dispatch:
+    inputs:
+      konto:
+        description: "Konto-Code (Einstellungen → Konto, 6 Zeichen)"
+        required: true
+      tage:
+        description: "Tage nachtragen, z. B. 2026-12-27,2026-12-28 (leer = Lücke vor der Serie automatisch füllen)"
+        required: false
+        default: ""
+
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - run: node scripts/serie-reparieren.js
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          KONTO: ${{ inputs.konto }}
+          TAGE: ${{ inputs.tage }}

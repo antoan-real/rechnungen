@@ -73,6 +73,7 @@ export function mount(el, ctx) {
       <section class="grp">
         <h2 class="sec-h">Konto</h2><div class="card stack">
         <p style="margin:0">Angemeldet als <b id="acc-mail"></b></p>
+        <p class="note" style="margin:0">Konto-Code: <b id="acc-code" style="font-family:var(--f-mono, monospace);letter-spacing:.08em"></b> · brauchst du nur, wenn etwas repariert werden muss (z. B. eine Serie).</p>
         <div class="row"><button type="button" class="btn" id="acc-pw">Passwort ändern</button><button type="button" class="btn danger" id="acc-out">Abmelden</button></div>
       </div></section>
     </div>`;
@@ -223,6 +224,7 @@ export function mount(el, ctx) {
 
   /* Konto */
   $("#acc-mail", el).textContent = ctx.user?.email || "";
+  $("#acc-code", el).textContent = (ctx.user?.uid || "").slice(0, 6).toUpperCase();
   $("#acc-pw", el).onclick = async () => {
     try { await sendPasswordResetEmail(auth, ctx.user.email); ctx.toast(`Link zum Ändern des Passworts an ${ctx.user.email} gesendet.`); }
     catch (e) { ctx.toast(e.message, { error: true }); }

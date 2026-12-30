@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, setDoc, deleteDoc, query, where
+  collection, doc, onSnapshot, setDoc, deleteDoc, query, where, increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -31,5 +31,5 @@ catch (e) { db = initializeFirestore(app, {}); }
 
 export {
   app, auth, db, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  collection, doc, onSnapshot, setDoc, deleteDoc, query, where
+  collection, doc, onSnapshot, setDoc, deleteDoc, query, where, increment
 };
